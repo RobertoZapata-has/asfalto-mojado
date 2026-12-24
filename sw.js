@@ -1,0 +1,13 @@
+// Guarda el juego en el celu para que abra sin conexión. Subir el número al publicar cambios.
+const V='asfalto-1';
+const BASE=['./','index.html','manifest.webmanifest','icono-192.png','icono-512.png','vendor/three.module.min.js',
+ ...['EffectComposer','RenderPass','UnrealBloomPass','OutputPass','Pass','ShaderPass','MaskPass'].map(f=>`vendor/jsm/postprocessing/${f}.js`),
+ ...['CopyShader','LuminosityHighPassShader','OutputShader'].map(f=>`vendor/jsm/shaders/${f}.js`)];
+self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(BASE)).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('asfalto-')&&k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{
+  if(e.request.method!=='GET')return;
+  const guardar=r=>{if(r.ok){const k=r.clone();e.waitUntil(caches.open(V).then(c=>c.put(e.request,k)))}return r};
+  if(e.request.mode==='navigate')e.respondWith(fetch(e.request).then(guardar).catch(()=>caches.match('index.html'))); // primero la versión nueva
+  else e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(guardar)));
+});

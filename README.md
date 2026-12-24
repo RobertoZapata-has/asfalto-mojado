@@ -1,0 +1,23 @@
+# Asfalto Mojado
+
+Juego de carreras 3D de noche y bajo la lluvia, para el celu y la PC. Si aparece la policía, se corta la carrera y hay que escapar.
+
+**Jugar:** https://robertozapata-has.github.io/asfalto-mojado/
+
+Modos: circuito, eliminación, sprint, derrape y fuga.
+
+| | Celu | PC |
+|---|---|---|
+| Doblar | Flechas en pantalla | ← → o A D |
+| Derrape | DERRAPE | Espacio |
+| Nitro | NITRO | Shift |
+| Freno | FRENO | ↓ o S |
+| Pausa | II | Esc o P |
+
+El auto acelera solo.
+
+## Archivos
+
+- `index.html`: todo el juego. Los valores para ajustar el manejo están en "Ajustes para tocar".
+- `sw.js` y `manifest.webmanifest`: permiten instalarlo y jugar sin conexión. Al publicar cambios, subí el número de `V` en `sw.js`.
+- `vendor/`: [three.js](https://threejs.org) 0.170.0, licencia MIT.
