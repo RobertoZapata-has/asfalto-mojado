@@ -668,7 +668,8 @@ def tuneo(col,c,pintado):
         for k,m,x in(('neg','negro','n'),('pin','pintado','p'),('sec','sec','s'),('far','faros','f')):
             if len(d[k].verts):o=obj(f'{id}_t_{n}_{x}',d[k],m,col);filos(o,30);R_.append(o)
             else:d[k].free()
-    ch=id=='chango';pu=id=='puestero';yc=ip(-2,*C.hombro)-.1;CZ=T(yc,.3)
+    e_=C.est or NS();ch=bool(id=='chango' or e_.porton);pu=bool(id=='puestero' or e_.caja);lu=bool(pu and id!='surco' or e_.luces);
+    yc=ip(-2,*C.hombro)-.1;CZ=T(yc,.3)
     # ── alerones ──
     ax=.8 if pu else .44;zb=(C.ZA[-1][1]+.12) if ch else CZ+.3
     def pato(d):
@@ -703,7 +704,8 @@ def tuneo(col,c,pintado):
             bloque(d.sec,s*.36,yc,z,.05,.44,.05,0,.012);bloque(d.neg,s*.36,yb+.12,z-.1,.06,.05,.24,0,0);prisma(d.sec,[(z+.02,yc-.03),(z+.02,yc+.03),(z-.22-k*.3,yc+.03),(z-.22-k*.3,yc-.03)],s*.74,.045)
         for q in(-.19,.0,.19):bloque(d.sec,0,yc+q,z,1.5 if q==0 else .76,.045,.045,0,.01)
         for x in(-.2,.2):tubo(d.neg,x,yc+.31,z,.09,.08);tubo(d.far,x,yc+.31,z+.045,.075,.01);bloque(d.neg,x,yc+.2,z,.03,.06,.03,0,0)
-    pieza('labio',labio2);pieza('split',split);pieza('defensa',defen)
+    pieza('labio',labio2);pieza('split',split);
+    if not e_.defensa and not e_.pods:pieza('defensa',defen)
     # ── capó ──
     zp=C.ZD[0][1];zn=F(ip(2.2,*C.hombro)-.08);zc=zp+(zn-zp)*(.42 if id!='filo' else .36)
     def toma(d):
@@ -723,9 +725,9 @@ def tuneo(col,c,pintado):
     # ── techo ──
     ta,tb=C.techo[-1][0],C.techo[0][0];tm=(ta+tb)/2;yt=H(tm)
     def ttoma(d):
-        a=ta-(.38 if pu else .12);prisma(d.pin,[(a,H(a)-.03),(a-.03,H(a)+.095),(a-.2,H(a-.2)+.09),(a-.52,H(a-.52)-.0),(a-.52,H(a-.52)-.04)],0,.32);bloque(d.neg,0,H(a)+.04,a-.008,.26,.065,.02,-.1,0)
+        a=ta-(.38 if lu else .12);prisma(d.pin,[(a,H(a)-.03),(a-.03,H(a)+.095),(a-.2,H(a-.2)+.09),(a-.52,H(a-.52)-.0),(a-.52,H(a-.52)-.04)],0,.32);bloque(d.neg,0,H(a)+.04,a-.008,.26,.065,.02,-.1,0)
     def luces(d):
-        z=ta-(.4 if pu else .06);y=H(z)+(.1 if pu else 0);bloque(d.neg,0,y+.045,z,1.06,.04,.06)
+        z=ta-(.4 if lu else .06);y=H(z)+(.1 if lu else 0);bloque(d.neg,0,y+.045,z,1.06,.04,.06)
         for s in(-1,1):bloque(d.neg,s*.46,y+.0,z,.03,.09,.05,0,0)
         for x in(-.4,-.135,.135,.4):tubo(d.neg,x,y+.115,z,.085,.07);tubo(d.far,x,y+.115,z+.04,.07,.01)
     def porta(d):
@@ -735,7 +737,7 @@ def tuneo(col,c,pintado):
             for z in(tm-L_/2+.03,tm,tm+L_/2-.03):bloque(d.neg,s*.5,y+.05,z,.025,.17,.025,0,0)
         for i in range(5):bloque(d.neg,0,y+.06,tm-L_/2+.02+(L_-.04)*i/4,1.0,.025,.045,0,0)
         tubov(d.neg,-.14,y+.08,y+.26,tm-.02,.31,22);tubov(d.sec,-.14,y+.2,y+.265,tm-.02,.17,16);bloque(d.sec,.34,y+.17,tm+.08,.17,.2,.34,0,.03)
-    pieza('ttoma',ttoma);pieza('luces',luces);pieza('porta',porta)
+    if not e_.porta:pieza('ttoma',ttoma);pieza('luces',luces);pieza('porta',porta)
     # ── costados ──
     xl=ip(0,*C.ancho)+.01;yp=ip(0,*C.piso);l=(C.ejes[0]-C.ra)*2-.1
     def faldon(d):
@@ -786,7 +788,7 @@ def llanta(col,tipo): # otras llantas: el bronce es el color que después se cam
             a=k*math.tau/5;cara([bm.verts.new((.0875,.092*math.cos(a)+.011*math.cos(b),.092*math.sin(a)+.011*math.sin(b))) for b in[j*math.tau/6 for j in range(6)]],(.3,.3,.31))
     bmesh.ops.recalc_face_normals(bm,faces=bm.faces)
     o=obj('llanta_'+tipo+'_a',bm,'rueda',col);filos(o,32);return o
-JUGABLES=['cupe','gt','chango','puestero','filo','zaino'];LLANTAS=['cinco','malla','turbina','chapa']
+BASICOS=['cupe','gt','chango','puestero','filo','zaino'];JUGABLES=[c['id'] for c in AUTOS];LLANTAS=['cinco','malla','turbina','chapa']
 def piezas(r):
     k=bpy.data.collections.new('tuneo');bpy.context.scene.collection.children.link(k);t={}
     for c in AUTOS:
@@ -795,6 +797,6 @@ def piezas(r):
 def fichas(r):
     import json as J;f={}
     for c in AUTOS:
-        if c['id'] in JUGABLES or (c['id'],'a') not in r:continue
-        s=c.sup or NS(zf=lambda y,x=0:2.32,zt=lambda y,x=0:-2.36);e=c.get('est') or NS();f[c['id']]=dict(R=c['R'],eje=round((c['ejes'][0]-c['ejes'][1])/2,3),luz=[e.fx or .64,e.fy,round(s.zf(e.fy,.5)+.04,2)],stop=[.62,e.sy or round(e.fy+.1,2),round(s.zt(e.sy or e.fy+.1,.5)-.05,2)],z0=round(s.zt(c['fondo']+.4)-.12,2))
+        if c['id'] in BASICOS or (c['id'],'a') not in r:continue
+        s=c.sup or NS(zf=lambda y,x=0:2.32,zt=lambda y,x=0:-2.36);e=c.get('est') or NS();zc=1.15*c['ejes'][0]/1.33;yc=(s.cap or (lambda z,x=0:.93))(zc);f[c['id']]=dict(R=c['R'],eje=round((c['ejes'][0]-c['ejes'][1])/2,3),luz=[e.fx or .64,e.fy,round(s.zf(e.fy,.5)+.04,2)],stop=[.62,e.sy or round(e.fy+.1,2),round(s.zt(e.sy or e.fy+.1,.5)-.05,2)],z0=round(s.zt(c['fondo']+.4)-.12,2),capo=[round(max(yc,c['R']+.5)+(.17 if e.toma or c['id']=='sombra' else .08),2),round(zc,2)])
     open('fichas.json','w').write(J.dumps(f));print(J.dumps(f))

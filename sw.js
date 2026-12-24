@@ -1,6 +1,6 @@
 // Guarda el juego en el celu para que abra sin conexión. Subir el número al publicar cambios.
-const V='asfalto-19';
-const BASE=['./','index.html','manifest.webmanifest','icono-192.png','icono-512.png','mod/autos.bin?v=16','mod/taller.bin?v=15','vendor/three.module.min.js',
+const V='asfalto-20';
+const BASE=['./','index.html','manifest.webmanifest','icono-192.png','icono-512.png','mod/autos.bin?v=17','mod/taller.bin?v=15','vendor/three.module.min.js',
  ...['EffectComposer','RenderPass','UnrealBloomPass','OutputPass','Pass','ShaderPass','MaskPass'].map(f=>`vendor/jsm/postprocessing/${f}.js`),
  ...['asfalto','ruta','asfalto-n','vereda','muro','ladrillo','fachada','neones','carteles','cielo','locales','portada','tierra','pasto','nieve','roca','arena',...['centro','industria','vinas','cornisa','dunas','godoy','platanos','olivos','embalse','manzano','volcan','diamante','monte','atuel','llano','payunia','final','zcentro','zvinas','zmonte'].flatMap(k=>['noche','tarde','dia'].map(m=>`v_${k}_${m}`))].map(f=>`tex/${f}.jpg`),
  ...['alamos','pinos','parra','jarillas','algarrobos','taller_a','taller_b',...['taller','nene','turco','pipa','negra','tano','mono','quiroga','zurdo','ledesma','salvatierra','chiva','tractor','bocha','diamante','manzana','gringa','baqueano','capitan','elvira','pocho','chispa'].map(k=>'p_'+k)].map(f=>`tex/${f}.webp`),
