@@ -23,3 +23,7 @@ El auto acelera solo.
 - `vendor/`: [three.js](https://threejs.org) 0.170.0, licencia MIT.
 - `tex/`: imágenes. Vidrieras, neones, publicidades, fachada y cordillera hechas con Gemini; asfalto, vereda y ladrillo de [ambientCG](https://ambientcg.com) (Road007, Concrete047A, Concrete049, Bricks105), licencia CC0.
 - `son/`: música y efectos originales, sintetizados para el juego. Los tres temas y `efectos.mp3` se cargan al empezar a jugar.
+
+## El auto
+
+Modelo original hecho en Blender. `herramientas/auto.py` lo arma entero; `mod/auto.glb` es el resultado (piezas `_a` detalladas y `_b` livianas) y `herramientas/decoracion.png` es la pintura.
