@@ -30,3 +30,5 @@ Cinco autos originales modelados en Blender (Tupungato, Viento Blanco, Chango, P
 
 - `herramientas/autos.py` arma los autos, `herramientas/autos.glb` es el resultado y `herramientas/paquete.py` lo achica para el juego (`mod/autos.bin`).
 - El manejo de cada auto está en `AUTOS` el trazado de cada pista en `PISTAS` y la luz de cada horario en `MOMENTOS`, al principio de `index.html`.
+- `NIVELES` tiene la dificultad de los rivales. Los árboles, la parra y los suelos salen de `herramientas/plantas.py`, `suelos.py` y `laminas.py`.
+- Teclas: flechas para manejar, Espacio derrape, Shift nitro, C cámara, P pausa.
