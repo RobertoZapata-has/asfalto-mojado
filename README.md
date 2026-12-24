@@ -26,7 +26,7 @@ El auto acelera solo.
 
 ## Autos y pistas
 
-Cinco autos originales modelados en Blender (Tupungato, Viento Blanco, Chango, Puestero y Filo) y cuatro pistas (Centro, Zona industrial, Ruta del vino y Alta montaña).
+Cinco autos originales modelados en Blender (Tupungato, Viento Blanco, Chango, Puestero y Filo) y cuatro pistas (Centro, Zona industrial, Ruta del vino y Alta montaña), cada una de noche, al atardecer o de día.
 
 - `herramientas/autos.py` arma los autos, `herramientas/autos.glb` es el resultado y `herramientas/paquete.py` lo achica para el juego (`mod/autos.bin`).
-- El manejo de cada auto está en `AUTOS` y el trazado y clima de cada pista en `PISTAS`, al principio de `index.html`.
+- El manejo de cada auto está en `AUTOS` el trazado de cada pista en `PISTAS` y la luz de cada horario en `MOMENTOS`, al principio de `index.html`.

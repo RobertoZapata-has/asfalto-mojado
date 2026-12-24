@@ -1,5 +1,5 @@
 // Guarda el juego en el celu para que abra sin conexión. Subir el número al publicar cambios.
-const V='asfalto-8';
+const V='asfalto-9';
 const BASE=['./','index.html','manifest.webmanifest','icono-192.png','icono-512.png','mod/autos.bin','vendor/three.module.min.js',
  ...['EffectComposer','RenderPass','UnrealBloomPass','OutputPass','Pass','ShaderPass','MaskPass'].map(f=>`vendor/jsm/postprocessing/${f}.js`),
  ...['asfalto','ruta','asfalto-n','vereda','muro','ladrillo','fachada','neones','carteles','cielo','locales','portada'].map(f=>`tex/${f}.jpg`),
