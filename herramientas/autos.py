@@ -1,0 +1,435 @@
+# Los cinco autos originales de "Asfalto Mojado". Medidas en metros; x ancho, y alto, z adelante (después pasa a ejes de Blender)
+import bpy,bmesh,math,numpy as np
+from mathutils import Vector as V
+from mathutils.bvhtree import BVHTree
+C=None # auto que se está armando
+def ip(x,*k): # interpolación suave entre puntos clave
+    k=sorted(k); xs=[a for a,_ in k]; ys=[b for _,b in k]
+    if x<=xs[0]:return ys[0]
+    if x>=xs[-1]:return ys[-1]
+    i=max(j for j in range(len(xs)) if xs[j]<=x); m=[]
+    for j in range(len(xs)):
+        a=(ys[j]-ys[j-1])/(xs[j]-xs[j-1]) if j else None; b=(ys[j+1]-ys[j])/(xs[j+1]-xs[j]) if j<len(xs)-1 else None
+        m.append(b if a is None else a if b is None else 0 if a*b<=0 else 2*a*b/(a+b))
+    h=xs[i+1]-xs[i];t=(x-xs[i])/h
+    return (2*t**3-3*t*t+1)*ys[i]+(t**3-2*t*t+t)*h*m[i]+(-2*t**3+3*t*t)*ys[i+1]+(t**3-t*t)*h*m[i+1]
+B=lambda p:V((p[0],-p[2],p[1]))
+MAT={}
+def mats():
+    for n,c,r,m,e in [('pintado',(.17,.008,.03),.25,.45,0),('negro',(.006,.007,.008),.45,.3,0),('vidrio',(.004,.006,.007),.05,.5,0),('faros',(1,.96,.85),.3,0,7),('stops',(1,.02,.01),.3,0,4),('rueda',(1,1,1),.4,.4,0),('sec',(.75,.36,.15),.3,.6,0)]:
+        t=bpy.data.materials.new('AM_'+n);b=next(n for n in t.node_tree.nodes if n.type=='BSDF_PRINCIPLED');b.inputs['Base Color'].default_value=(*c,1);b.inputs['Roughness'].default_value=r;b.inputs['Metallic'].default_value=m
+        if e:b.inputs['Emission Color'].default_value=(*c,1);b.inputs['Emission Strength'].default_value=e
+        if n=='rueda':
+            a=t.node_tree.nodes.new('ShaderNodeVertexColor');a.layer_name='Col';t.node_tree.links.new(a.outputs['Color'],b.inputs['Base Color'])
+        MAT[n]=t
+def obj(n,bm,mat,col,liso=True):
+    me=bpy.data.meshes.new(n);bm.to_mesh(me);bm.free();o=bpy.data.objects.new(n,me);col.objects.link(o);me.materials.append(MAT[mat])
+    if liso:me.shade_smooth()
+    return o
+def aplicar(o):
+    dg=bpy.context.evaluated_depsgraph_get();m=bpy.data.meshes.new_from_object(o.evaluated_get(dg));o.modifiers.clear();o.data=m
+def cajon(us,vs,ts,f,abajo=True,fil=None): # caja en grilla, cada punto pasa por f(u,v,t)
+    bm=bmesh.new();c={};nu,nv,nt=len(us)-1,len(vs)-1,len(ts)-1
+    def p(i,j,k):
+        if (i,j,k) not in c:c[i,j,k]=bm.verts.new(B(f(us[i],vs[j],ts[k])))
+        return c[i,j,k]
+    q=lambda *a:bm.faces.new([p(*x) for x in a])
+    for k in range(nt):
+        for j in range(nv):
+            q((nu,j,k),(nu,j,k+1),(nu,j+1,k+1),(nu,j+1,k));q((0,j,k+1),(0,j,k),(0,j+1,k),(0,j+1,k+1))
+        for i in range(nu):
+            q((i,nv,k),(i+1,nv,k),(i+1,nv,k+1),(i,nv,k+1))
+            if abajo:q((i,0,k+1),(i+1,0,k+1),(i+1,0,k),(i,0,k))
+    for i in range(nu):
+        for j in range(nv):
+            q((i,j,nt),(i+1,j,nt),(i+1,j+1,nt),(i,j+1,nt));q((i+1,j,0),(i,j,0),(i,j+1,0),(i+1,j+1,0))
+    if fil:
+        L=bm.edges.layers.float.new('crease_edge');inv={v:(us[k[0]],vs[k[1]],ts[k[2]]) for k,v in c.items()}
+        for e in bm.edges:e[L]=fil(inv[e.verts[0]],inv[e.verts[1]])
+    bmesh.ops.recalc_face_normals(bm,faces=bm.faces);return bm
+def filo(a,b): # aristas marcadas: hombro, línea del costado, borde del capó y de la cola
+    for q in(1,.66):
+        if abs(a[0])==1 and a[0]==b[0] and a[1]==b[1]==q:return .8 if q==1 else .6
+    if a[1]==b[1]==1 and a[2]==b[2] and a[2] in(0,1):return .92 if a[2]==0 else .8
+    if a[1]==b[1]==.05 and a[2]==b[2]==1:return .6
+    if a[1]==b[1]==1 and abs(a[0])==.42 and a[0]==b[0] and min(a[2],b[2])>=.68:return .55
+    return 0
+g=lambda d,s:math.exp(-(d/s)**2)
+# ── carrocería: todo sale de las medidas de cada auto ──
+def fcuerpo(u,v,t):
+    zd=ip(v,*C.trompa);za=ip(v,*C.cola);au=abs(u);z=za+(zd-za)*t
+    if t>.5:z-=C.pd[0]*au**C.pd[1]*((t-.5)*2)**C.pd[2]
+    else:z+=C.pt[0]*au**C.pt[1]*((.5-t)*2)**C.pt[2]
+    piso=ip(z,*C.piso);hom=ip(z,*C.hombro);cen=ip(z,*C.centro);w=ip(z,*C.ancho);perfil=ip(v,*C.perfil)
+    b=0
+    for e,s,k in C.bultos:b+=(math.exp(-((z-e)/s)**4) if C.recto else math.exp(-((z-e)/s)**2))*k*ip(v,*C.bv)
+    cin=-C.cintura*g(z+.05,.75)*ip(v,(0,0),(.2,.7),(.42,1),(.62,.3),(1,0))
+    x=u*(w*perfil+(b*(1 if au>.7 else au))+(cin if au>.7 else 0))
+    if v>=.999:
+        y=hom+(cen-hom)*(1-au**C.corona)
+        for e,h in C.lomos:y+=h*g(z-e,.42)*g(au-.8,.2)
+        y+=C.nervio*g(au-.42,.1)*ip(z,(.9,0),(1.2,1),(1.9,1),(2.2,0))
+    else:y=piso+(hom-piso)*v
+    return x,y,z
+def fcabina(u,v,t):
+    au=abs(u);k=max(0,v);zd=ip(k,*C.ZD);za=ip(k,*C.ZA);z=za+(zd-za)*t
+    z-=(C.envuelve[0]*au**2.6 if t>.5 else -C.envuelve[1]*au**2.6)*abs(t-.5)*2
+    y=C.y0+(C.y1-C.y0)*v;an=ip(k,*C.ac)*ip(z,*C.acz)
+    if v>=.999:y=ip(z,*C.techo)+.028*(1-au**2.3)
+    return u*an,y,z
+def filoc(a,b):
+    if not C.recto:return 0
+    if abs(a[0])==1 and a[0]==b[0]:
+        if a[1]==b[1]==1:return .55
+        if a[2]==b[2] and a[2] in(0,1):return .45
+    if a[1]==b[1]==1 and a[2]==b[2] and a[2] in(0,1):return .5
+    return 0
+def corte(o,bm):
+    bmesh.ops.recalc_face_normals(bm,faces=bm.faces);c=obj('corte',bm,'negro',bpy.context.scene.collection,False)
+    m=o.modifiers.new('b','BOOLEAN');m.object=c;m.solver='EXACT';m.material_mode='TRANSFER';m.operation='DIFFERENCE';aplicar(o);bpy.data.objects.remove(c)
+def arco(o,n): # pasarruedas
+    from mathutils import Matrix
+    for e in C.ejes:
+        for s in(-1,1):
+            bm=bmesh.new();bmesh.ops.create_cone(bm,cap_ends=True,segments=n,radius1=C.ra,radius2=C.ra,depth=.62,matrix=Matrix.Translation((s*.86,-e,C.R))@Matrix.Rotation(math.pi/2,4,'Y'));corte(o,bm)
+def hueco(o,pts,z0,z1,esp=False):
+    for s in((1,-1) if esp else(1,)):
+        bm=bmesh.new();a=[bm.verts.new(B((s*q[0],q[1],z0))) for q in pts];b=[bm.verts.new(B((s*(q[0]*.93 if not esp else q[0]),q[1],z1))) for q in pts];n=len(pts);bm.faces.new(a);bm.faces.new(b[::-1])
+        for i in range(n):bm.faces.new((a[i],b[i],b[(i+1)%n],a[(i+1)%n]))
+        bmesh.ops.recalc_face_normals(bm,faces=bm.faces);c=obj('corte',bm,'negro',bpy.context.scene.collection,False)
+        m=o.modifiers.new('b','BOOLEAN');m.object=c;m.solver='EXACT';m.material_mode='TRANSFER';m.operation='DIFFERENCE';aplicar(o);bpy.data.objects.remove(c)
+class Molde:
+    def __init__(s,*os):
+        bm=bmesh.new()
+        for o in os:bm.from_mesh(o.data)
+        s.t=BVHTree.FromBMesh(bm);bm.free()
+    def rayo(s,p,d):
+        h=s.t.ray_cast(B(p),B(d).normalized());return h
+def calco(M,pts,paso,mapa,d,off,redondo=0,espejo=False):
+    """recorte plano (pts en 2D) que se apoya sobre la superficie: vidrios, tomas, ópticas"""
+    if redondo:
+        for _ in range(redondo):pts=[q for a,b in zip(pts,pts[1:]+pts[:1]) for q in((a[0]*.87+b[0]*.13,a[1]*.87+b[1]*.13),(a[0]*.13+b[0]*.87,a[1]*.13+b[1]*.87))]
+    bm=bmesh.new();bm.faces.new([bm.verts.new((*p,0)) for p in pts])
+    for e in(0,1):
+        a,b=min(p[e] for p in pts),max(p[e] for p in pts);n=max(1,round((b-a)/paso))
+        for i in range(1,n):
+            c=[0,0,0];c[e]=a+(b-a)*i/n;no=[0,0,0];no[e]=1;bmesh.ops.bisect_plane(bm,geom=bm.verts[:]+bm.edges[:]+bm.faces[:],plane_co=c,plane_no=no)
+    mal=[]
+    for v in bm.verts:
+        p=mapa(v.co.x,v.co.y);h=M.rayo(p,d(v.co.x,v.co.y) if callable(d) else d)
+        if h[0] is None:mal.append(v)
+        else:v.co=h[0]+h[1]*off;v.normal=h[1]
+    if mal:print('  sin apoyo',len(mal),'de',len(bm.verts),pts[0]);bmesh.ops.delete(bm,geom=mal,context='VERTS')
+    D=B(d(0,0) if callable(d) else d)
+    for f in bm.faces:
+        f.normal_update()
+        if f.normal.dot(D)>0:f.normal_flip()
+    if espejo:
+        b2=bm.copy()
+        for v in b2.verts:v.co.x*=-1
+        for f in b2.faces:f.normal_flip()
+        m=bpy.data.meshes.new('t');b2.to_mesh(m);bm.from_mesh(m);bpy.data.meshes.remove(m);b2.free()
+    return bm
+def tira(l,w): # línea de panel: polilínea → polígono fino
+    a,b=[],[]
+    for i,p in enumerate(l):
+        q=l[max(0,i-1)];r=l[min(len(l)-1,i+1)];n=math.hypot(r[0]-q[0],r[1]-q[1]);nx,ny=-(r[1]-q[1])/n*w/2,(r[0]-q[0])/n*w/2;a.append((p[0]+nx,p[1]+ny));b.append((p[0]-nx,p[1]-ny))
+    return a+b[::-1]
+def bloque(p,cx,cy,cz,sx,sy,sz,rx=0,bis=.006,f=None):
+    from mathutils import Matrix
+    bm=bmesh.new();bmesh.ops.create_cube(bm,size=1)
+    for v in bm.verts:v.co=V((v.co.x*sx,v.co.y*sz,v.co.z*sy))
+    if bis:bmesh.ops.bevel(bm,geom=bm.edges[:],offset=bis,segments=1,affect='EDGES')
+    if rx:bmesh.ops.rotate(bm,verts=bm.verts,matrix=Matrix.Rotation(rx,3,'X'))
+    bmesh.ops.translate(bm,verts=bm.verts,vec=B((cx,cy,cz)))
+    if f:
+        for v in bm.verts:v.co=B(f(v.co.x,v.co.z,-v.co.y))
+    m=bpy.data.meshes.new('t');bm.to_mesh(m);p.from_mesh(m);bpy.data.meshes.remove(m);bm.free()
+def prisma(p,pts,x,g_): # perfil lateral (z,y) con espesor en x
+    bm=bmesh.new();a=[bm.verts.new(B((x-g_/2,q[1],q[0]))) for q in pts];b=[bm.verts.new(B((x+g_/2,q[1],q[0]))) for q in pts];n=len(pts)
+    bm.faces.new(a);bm.faces.new(b[::-1])
+    for i in range(n):bm.faces.new((a[i],b[i],b[(i+1)%n],a[(i+1)%n]))
+    bmesh.ops.recalc_face_normals(bm,faces=bm.faces);m=bpy.data.meshes.new('t');bm.to_mesh(m);p.from_mesh(m);bpy.data.meshes.remove(m);bm.free()
+def tubo(p,x,y,z,r,l,seg=14,r2=None):
+    from mathutils import Matrix
+    bm=bmesh.new();bmesh.ops.create_cone(bm,cap_ends=True,segments=seg,radius1=r,radius2=r2 or r,depth=l,matrix=Matrix.Translation(B((x,y,z)))@Matrix.Rotation(math.pi/2,4,'X'));m=bpy.data.meshes.new('t');bm.to_mesh(m);p.from_mesh(m);bpy.data.meshes.remove(m);bm.free()
+def une(p,bm):m=bpy.data.meshes.new('t');bm.to_mesh(m);p.from_mesh(m);bpy.data.meshes.remove(m);bm.free()
+def filos(o,ang=38):
+    bm=bmesh.new();bm.from_mesh(o.data)
+    for e in bm.edges:e.smooth=not(len(e.link_faces)==2 and e.calc_face_angle(0)>math.radians(ang))
+    bm.to_mesh(o.data);bm.free()
+class NS(dict):
+    __getattr__=dict.get
+def hacer(col,alta,c):
+    global C
+    C=c;P=.09 if alta else .2;VO=.006 if alta else .016;lv=1 if alta else 0
+    us=[-1,-.93,-.72,-.42,0,.42,.72,.93,1];vs=[0,.05,.18,.36,.5,.66,.82,.94,1] if alta else [0,.1,.36,.66,.92,1]
+    ts=[0,.02,.07,.13,.18,.215,.25,.3,.37,.45,.53,.61,.68,.74,.785,.82,.87,.925,.97,1] if alta else [0,.04,.13,.215,.3,.45,.61,.74,.785,.87,.96,1]
+    cu=obj('cu',cajon(us,vs,ts,fcuerpo,True,filo),'pintado',col)
+    uc=[-1,-.94,-.6,0,.6,.94,1];ca=obj('ca',cajon(uc,[-.1,.12,.34,.56,.78,.93,1],[0,.05,.18,.34,.5,.66,.82,.95,1] if alta else [0,.1,.34,.66,.92,1],fcabina,False,filoc),'pintado',col)
+    for o in(cu,ca):
+        if lv:m=o.modifiers.new('s','SUBSURF');m.levels=m.render_levels=lv
+        aplicar(o);o.data.shade_smooth()
+    M0=Molde(cu);MC=Molde(ca)
+    arco(cu,40 if alta else 20)
+    pin,neg,vid,far,sto,sec,al=[bmesh.new() for _ in range(7)]
+    D=dict(pin=pin,neg=neg,vid=vid,far=far,sto=sto,sec=sec,al=al)
+    H=C.y1-C.y0
+    PL=dict(lado=(lambda a,b:(1.8,b,a),(-1,0,0)),arr=(lambda a,b:(a,2.6,b),(0,-1,0)),fre=(lambda a,b:(a,b,3.2),(0,0,-1)),tra=(lambda a,b:(a,b,-3.2),(0,0,1)),
+      par=(lambda a,b:(a,C.y0+b*H+.8,ip(b,*C.ZD)+.8),(0,-1,-1)),lun=(lambda a,b:(a,C.y0+b*H+.8*C.lunp[0],ip(b,*C.ZA)-.8*C.lunp[1]),(0,-C.lunp[0],C.lunp[1])))
+    def K(dest,plano,pts,off=.005,red=0,esp=True,den=1,cab=False):
+        f,d=PL[plano];une(D[dest],calco(MC if cab else M0,list(pts),P/den,f,d,off,red if alta else min(red,1),esp))
+    def lin(dest,plano,pts,w,off=.003,esp=True,cab=False):K(dest,plano,tira(pts,w),off,0,esp,2,cab)
+    def foco(plano,cx,cy,r=.026,dest='far',off=.012,esp=True):K(dest,plano,[(cx+r*math.cos(i*math.tau/10),cy+r*.85*math.sin(i*math.tau/10)) for i in range(10)],off,0,esp,.45)
+    # aletas sobre las ruedas
+    n=22 if alta else 12
+    for e in C.ejes:
+        for s in(1,-1):
+            bm=bmesh.new();f=[]
+            for i in range(n+1):
+                a=math.radians(-9+198*i/n);fi=[];r0=C.ra-.005
+                for r,o in((r0,-.12),(r0,C.al),(r0+.02,C.al+.004),(r0+.06,C.al-.004),(r0+.075,-.02)):
+                    z,y=e+r*math.cos(a),C.R+r*math.sin(a);y=max(y,C.R-.17);h=M0.rayo((1.8,min(y,ip(z,*C.hombro)-.03),z),(-1,0,0));x=(h[0].x if h[0] else .9)
+                    fi.append(bm.verts.new(B((s*(x+o),y,z))))
+                f.append(fi)
+            for i in range(n):
+                for j in range(4):bm.faces.new((f[i][j],f[i+1][j],f[i+1][j+1],f[i][j+1]) if s<0 else (f[i][j+1],f[i+1][j+1],f[i+1][j],f[i][j]))
+            une(pin,bm)
+    for v in C.ventanas:une(vid,calco(MC,list(v),P,*PL['lado'],VO,2 if alta else 1,True))
+    d2=P/(1 if alta else 1.6)
+    une(vid,calco(MC,list(C.parab),d2,*PL['par'],VO,2 if alta else 1))
+    if C.luneta:une(vid,calco(MC,list(C.luneta),d2,*PL['lun'],VO,2 if alta else 1))
+    C.detalle(NS(K=K,lin=lin,foco=foco,cu=cu,alta=alta,P=P,**D))
+    # espejos y piso
+    ex,ey,ez=C.espejo
+    for s in(-1,1):
+        bloque(neg,s*(ex-.1),ey-.045,ez-.01,.14,.02,.05);bloque(pin,s*ex,ey,ez,.17,.1,.11,0,.02);bloque(vid,s*ex,ey,ez-.058,.13,.07,.01,0,0)
+    lc=C.largo;bloque(neg,0,C.fondo,0,1.62,.06,lc,0,0);bloque(neg,0,C.fondo+C.caja/2,0,1.1,C.caja,lc-.3,0,0)
+    # ── armado ──
+    o=obj('t',pin,'pintado',col);filos(o)
+    os=[]
+    for ob in(cu,ca):filos(ob,34)
+    sf='_a' if alta else '_b'
+    with bpy.context.temp_override(active_object=cu,object=cu,selected_editable_objects=[cu,ca,o],selected_objects=[cu,ca,o]):bpy.ops.object.join()
+    cu.name=C.id+'_pintado'+sf
+    # los pasarruedas y el piso quedan en negro
+    bm=bmesh.new();bm.from_mesh(cu.data);neg2=[f for f in bm.faces if f.material_index>0 and 0]
+    dentro=[f for f in bm.faces if cu.material_slots[f.material_index].material==MAT['negro']]
+    for f in bm.faces:
+        f.material_index=0
+    b2=bmesh.new();mp={}
+    for f in dentro:b2.faces.new([mp.setdefault(v.index,None) or mp.__setitem__(v.index,b2.verts.new(v.co)) or mp[v.index] for v in f.verts])
+    une(neg,b2);bmesh.ops.delete(bm,geom=dentro,context='FACES');bm.to_mesh(cu.data);bm.free();cu.data.materials.clear();cu.data.materials.append(MAT['pintado'])
+    fuera=[cu]
+    for n_,bm,m in(('negro',neg,'negro'),('vidrio',vid,'vidrio'),('faros',far,'faros'),('stops',sto,'stops'),('sec',sec,'sec'),('ala',al,'negro')):
+        o=obj(C.id+'_'+n_+sf,bm,m,col);filos(o,30);fuera.append(o)
+    # UV de la decoración: tres franjas (costado, techo y capó, costado)
+    me=cu.data;uv=me.uv_layers.new(name='UV') if not me.uv_layers else me.uv_layers[0]
+    for p in me.polygons:
+        nx=p.normal.x;l=abs(nx)>.62
+        for li in p.loop_indices:
+            c=me.vertices[me.loops[li].vertex_index].co;x,y,z=c.x,c.z,-c.y;cl=lambda q:min(.996,max(.004,q))
+            uv.data[li].uv=((z+2.35)/4.7,((0 if nx>0 else 2)+cl(y/1.5))/3 if l else (1+cl((x+1)/2))/3)
+    return fuera
+def rueda(col,alta,sf):
+    bm=bmesh.new();L=bm.loops.layers.float_color.new('Col')
+    def torno(pf,n,c):
+        a=[[bm.verts.new((x,r*math.cos(i*math.tau/n),r*math.sin(i*math.tau/n))) for i in range(n)] for x,r in pf]
+        for j in range(len(pf)-1):
+            for i in range(n):
+                f=bm.faces.new((a[j][i],a[j][(i+1)%n],a[j+1][(i+1)%n],a[j+1][i]))
+                for l in f.loops:l[L]=(*c,1)
+    n=36 if alta else 18;go=(.012,.012,.013);br=(.42,.25,.12);os=(.02,.02,.022)
+    torno([(-.13,.27),(-.135,.31),(-.11,.338),(.1,.34),(.128,.322),(.133,.29),(.122,.262)],n,go)
+    torno([(.122,.262),(.128,.255),(.112,.242),(.02,.232),(-.06,.225)],n,br)
+    torno([(.03,.19),(.032,.06)],n//2,(.3,.3,.31));torno([(-.06,.235),(-.06,.0001)],n//2,os)
+    torno([(.09,.0001),(.09,.03),(.075,.045),(.05,.05)],12 if alta else 6,br)
+    for k in range(6):
+        for s in(-1,1):
+            a0=k*math.tau/6
+            def pt(r,w,x):
+                a=a0+s*(.05+.17*(r/.25));return V((x,r*math.cos(a)-w*math.sin(a),r*math.sin(a)+w*math.cos(a)))
+            q=[]
+            for r,x,w in((.035,.075,.012),(.14,.085,.011),(.243,.118,.014)):q.append([bm.verts.new(pt(r,-w,x-.022)),bm.verts.new(pt(r,-w*.7,x)),bm.verts.new(pt(r,w*.7,x)),bm.verts.new(pt(r,w,x-.022))])
+            for i in range(2):
+                for j in range(3):
+                    f=bm.faces.new((q[i][j],q[i][j+1],q[i+1][j+1],q[i+1][j]))
+                    for l in f.loops:l[L]=(*br,1)
+    bmesh.ops.recalc_face_normals(bm,faces=bm.faces)
+    for f in bm.faces: # caras visibles miran afuera
+        c=f.calc_center_median()
+    o=obj('rueda'+sf,bm,'rueda',col);filos(o,32);return o
+
+# ── los autos ──
+pl=lambda k,z0=0:(lambda x,y,z:(x,y,z-k*abs(x)**2.6))
+def tomas(o,neg,frente,lados=None): # huecos de la trompa
+    hueco(o,frente,2.6,C.boca)
+    if lados:hueco(o,lados,2.6,C.boca-.16,True)
+def labio(neg,y,z,k,an=.95,fo=.44):
+    c=[-an,-an*.63,-an*.21,an*.21,an*.63,an]
+    for a,b in zip(c,c[1:]):bloque(neg,(a+b)/2,y,z,b-a,.028,fo,0,0,pl(k))
+def zocalo(neg,pin,y,l,x=.89):
+    for s in(-1,1):bloque(neg,s*x,y,0,.1,.07,l);bloque(pin,s*(x+.015),y+.04,0,.05,.03,l-.04)
+def difusor(neg,zs,y,xs=(-.5,-.3,-.1,.1,.3,.5)):
+    for x in xs:prisma(neg,[(zs+.4,y),(zs-.02,y+.08),(zs+.02,y+.2),(zs+.4,y+.14)],x,.012)
+def escapes(d,xs,y,z,r=.062):
+    for x in xs:tubo(d.neg,x,y,z,r,.16);tubo(d.sec,x,y,z-.01,r+.006,.1)
+def aleron(al,z,y0,y1,an,xs=.44):
+    perf=[(z+.18,y1),(z+.15,y1+.025),(z+.06,y1+.04),(z-.08,y1+.055),(z-.21,y1+.09),(z-.08,y1+.035),(z+.06,y1+.01)]
+    prisma(al,perf,0,an*2)
+    for s in(-1,1):
+        prisma(al,[(z+.38,y0),(z+.14,y0+.02),(z+.02,y1+.005),(z+.14,y1+.03)],s*xs,.018);prisma(al,[(z+.22,y1-.065),(z-.2,y1-.095),(z-.24,y1+.105),(z+.12,y1+.085)],s*an,.014)
+def rejas(neg,ys,z,an,k,alta):
+    for y in(ys if alta else ys[1:2]):bloque(neg,0,y,z,an-(y-ys[0])*1.6,.012,.03,0,0,lambda x,yy,zz:(x,yy,zz-k*x*x))
+
+def d_cupe(d):
+    K,lin=d.K,d.lin
+    tomas(d.cu,d.neg,[(-.6,.2),(.6,.2),(.64,.27),(.5,.41),(-.5,.41),(-.64,.27)],[(.7,.22),(.83,.25),(.81,.43),(.75,.45)]);hueco(d.cu,[(-.64,.33),(.64,.33),(.56,.52),(-.56,.52)],-2.6,-2.12)
+    rejas(d.neg,(.25,.3,.35),2.2,1.14,.13,d.alta);lin('sec','fre',[(-.66,.3),(-.52,.435),(.52,.435),(.66,.3)],.016,.007,False)
+    K('neg','fre',[(.36,.575),(.84,.575),(.86,.7),(.4,.7)],.005,1,True,2);K('neg','fre',[(-.33,.575),(.33,.575),(.36,.62),(-.36,.62)],.005,0,False);lin('far','fre',[(.41,.685),(.83,.685)],.014,.011)
+    d.foco('fre',.56,.625);d.foco('fre',.72,.625)
+    K('neg','arr',[(.2,1.32),(.46,1.24),(.5,1.42),(.22,1.55)],.004,1,True,1.5)
+    if d.alta:
+        for q in(1.36,1.43):K('pin','arr',[(.2,q),(.5,q-.09),(.5,q-.065),(.2,q+.025)],.014)
+        for q in range(3):K('neg','arr',[(.72,1.24+q*.075),(.84,1.22+q*.075),(.84,1.255+q*.075),(.72,1.275+q*.075)],.004)
+        lin('neg','lado',[(.74,.89),(.76,.6),(.72,.27),(-.52,.27),(-.6,.5),(-.52,.7),(-.45,.91)],.007,.002)
+        for l in([(.88,.5),(-.86,.5)],[(1.79,.52),(2.24,.52)],[(-1.8,.68),(-2.24,.68)]):lin('neg','lado',l,.012)
+        lin('neg','fre',[(-.84,.52),(.84,.52)],.01,.003,False);lin('neg','tra',[(-.84,.68),(.84,.68)],.01,.003,False)
+        lin('neg','arr',[(.66,1.05),(.66,1.6),(.64,2.17),(0,2.2)],.007,.002);lin('neg','arr',[(.62,-1.93),(.62,-2.2)],.007,.002);K('neg','lado',[(-.37,.8),(-.21,.805),(-.21,.83),(-.37,.825)],.009)
+        bloque(d.neg,.25,1.44,-.5,.008,.16,.008,-.3,0)
+    K('neg','lado',[(.83,.33),(.9,.6),(.82,.58),(.76,.36)],.014,1,True,2);K('neg','lado',[(-.5,.4),(-.78,.34),(-.8,.6),(-.72,.61)],.014,1,True,2)
+    K('neg','tra',[(-.8,.72),(.8,.72),(.78,.86),(-.78,.86)],.005,1,False);lin('sto','tra',[(-.76,.8),(-.4,.775),(0,.77),(.4,.775),(.76,.8)],.03,.012,False);K('sto','tra',[(.5,.735),(.72,.74),(.74,.76),(.5,.755)],.012)
+    labio(d.neg,.135,2.2,.24);zocalo(d.neg,d.pin,.16,1.78);difusor(d.neg,-2.34,.16);escapes(d,(-.1,.1),.42,-2.36);aleron(d.al,-2.12,.94,1.335,.9)
+    for s in(-1,1):prisma(d.neg,[(1.78,.13),(2.16,.13),(2.1,.25),(1.8,.29)],s*.93,.012);bloque(d.neg,s*.89,.47,1.93,.13,.01,.2,.3)
+    prisma(d.pin,[(.12,1.35),(.11,1.44),(.04,1.445),(-.38,1.4),(-.4,1.36)],0,.3);bloque(d.neg,0,1.41,.115,.25,.04,.02,0,0)
+
+def d_gt(d):
+    K,lin=d.K,d.lin
+    tomas(d.cu,d.neg,[(-.6,.2),(.6,.2),(.64,.27),(.5,.41),(-.5,.41),(-.64,.27)],[(.7,.22),(.83,.25),(.81,.43),(.75,.45)]);hueco(d.cu,[(-.64,.33),(.64,.33),(.56,.52),(-.56,.52)],-2.6,-2.12)
+    rejas(d.neg,(.25,.3,.35),2.2,1.14,.13,d.alta);lin('sec','fre',[(-.66,.3),(-.52,.435),(.52,.435),(.66,.3)],.016,.007,False)
+    K('neg','fre',[(.3,.515),(.52,.5),(.86,.565),(.845,.66),(.5,.6),(.32,.565)],.005,1,True,2);lin('far','fre',[(.34,.55),(.5,.582),(.82,.638)],.014,.011);d.foco('fre',.6,.55);d.foco('fre',.72,.573)
+    K('neg','arr',[(.2,1.32),(.46,1.24),(.5,1.42),(.22,1.55)],.004,1,True,1.5)
+    if d.alta:
+        for q in(1.36,1.43):K('pin','arr',[(.2,q),(.5,q-.09),(.5,q-.065),(.2,q+.025)],.014)
+        lin('neg','lado',[(.74,.86),(.77,.6),(.7,.27),(-.48,.27),(-.62,.5),(-.5,.7),(-.42,.89)],.007,.002);lin('neg','arr',[(.6,1.0),(.6,1.6),(.56,2.05),(.4,2.13),(0,2.16)],.007,.002);K('neg','lado',[(-.32,.775),(-.17,.785),(-.17,.808),(-.32,.8)],.009)
+    K('neg','lado',[(.83,.33),(.9,.6),(.82,.58),(.76,.36)],.014,1,True,2);K('neg','lado',[(-.5,.4),(-.78,.34),(-.8,.6),(-.72,.61)],.014,1,True,2)
+    K('neg','tra',[(-.8,.72),(.8,.72),(.78,.86),(-.78,.86)],.005,1,False);lin('sto','tra',[(-.76,.8),(-.4,.775),(0,.77),(.4,.775),(.76,.8)],.03,.012,False)
+    labio(d.neg,.135,2.2,.42);zocalo(d.neg,d.pin,.16,1.78);difusor(d.neg,-2.34,.16);escapes(d,(-.52,-.38,.38,.52),.4,-2.33,.05)
+    # cola de pato en lugar de alerón alto
+    prisma(d.al,[(-1.92,1.0),(-2.2,1.03),(-2.4,1.13),(-2.38,1.09),(-2.27,.98)],0,1.5)
+    for s in(-1,1):prisma(d.neg,[(1.78,.13),(2.16,.13),(2.1,.25),(1.8,.29)],s*.93,.012)
+
+def d_chango(d):
+    K,lin=d.K,d.lin
+    tomas(d.cu,d.neg,[(-.62,.22),(.62,.22),(.62,.38),(-.62,.38)]);hueco(d.cu,[(-.5,.26),(.5,.26),(.46,.4),(-.46,.4)],-2.4,-1.8)
+    rejas(d.neg,(.25,.3,.35),1.86,1.2,.1,d.alta)
+    K('neg','fre',[(-.8,.55),(.8,.55),(.8,.74),(-.8,.74)],.005,1,False,1.5) # careta negra con cuatro faros
+    for x,r in((.66,.075),(.46,.055)):
+        d.foco('fre',x,.645,r+.018,'sec',.009);d.foco('fre',x,.645,r)
+    for y in(.6,.645,.69):lin('sec','fre',[(-.34,y),(.34,y)],.008,.01,False)
+    if d.alta:
+        lin('neg','lado',[(.66,.92),(.68,.6),(.62,.28),(-.5,.28),(-.62,.56),(-.52,.94)],.007,.002);lin('neg','arr',[(.64,.98),(.66,1.4),(.66,1.78),(0,1.83)],.007,.002);K('neg','lado',[(-.42,.84),(-.28,.845),(-.28,.87),(-.42,.865)],.009)
+        for l in([(.72,.52),(-.72,.52)],[(1.6,.5),(1.85,.5)],[(-1.62,.5),(-1.85,.5)]):lin('neg','lado',l,.05,.012)
+        lin('neg','tra',[(-.8,.5),(.8,.5)],.05,.012,False)
+    K('neg','arr',[(-.2,1.25),(.2,1.25),(.17,1.45),(-.17,1.45)],.004,1,False);prisma(d.pin,[(1.5,.9),(1.46,.97),(1.2,.975),(1.16,.94)],0,.36);bloque(d.neg,0,.945,1.475,.3,.035,.03,-.3,0)
+    for s in(-1,1):
+        K('sto','tra',[(.66,.66),(.8,.66),(.8,.92),(.66,.92)],.012,0,True) if s>0 else None
+    lin('neg','tra',[(0,.58),(0,.78)],.42,.006,False)
+    labio(d.neg,.15,1.8,.18,.88,.3);zocalo(d.neg,d.pin,.17,1.55,.87);difusor(d.neg,-1.86,.17,(-.3,-.1,.1,.3));escapes(d,(-.36,),.32,-1.9,.055)
+    prisma(d.al,[(-1.28,1.44),(-1.5,1.47),(-1.78,1.49),(-1.77,1.46),(-1.5,1.42)],0,1.2)
+    for s in(-1,1):prisma(d.al,[(-1.4,1.36),(-1.76,1.4),(-1.78,1.52),(-1.5,1.49)],s*.6,.014)
+
+def d_puestero(d):
+    K,lin=d.K,d.lin
+    bm=bmesh.new();bmesh.ops.create_cube(bm,size=1)
+    for v in bm.verts:v.co=B((v.co.x*1.4,1.02+v.co.z*.56,-1.44+v.co.y*1.42))
+    corte(d.cu,bm) # caja de carga
+    tomas(d.cu,d.neg,[(-.52,.66),(.52,.66),(.52,.94),(-.52,.94)]);rejas(d.neg,(.72,.8,.88),2.12,1.0,.1,True)
+    for x in(-.26,0,.26):bloque(d.neg,x,.8,2.13,.03,.27,.03,0,0)
+    K('neg','fre',[(.57,.68),(.86,.68),(.86,.93),(.57,.93)],.005,1,True,2);lin('far','fre',[(.6,.9),(.84,.9)],.02,.011);d.foco('fre',.66,.79,.05);d.foco('fre',.79,.79,.04)
+    bloque(d.neg,0,.52,2.3,1.86,.2,.16,0,.03);bloque(d.sec,0,.44,2.385,.9,.05,.02,0,0)
+    for s in(-1,1):
+        d.foco('fre',s*.62,.55,.04) if 0 else tubo(d.far,s*.68,.53,2.385,.055,.02)
+        prisma(d.neg,[(2.32,.6),(2.4,.6),(2.42,.98),(2.36,1.0)],s*.4,.05);bloque(d.neg,s*.93,.42,0,.14,.05,1.62)
+        prisma(d.neg,[(-.72,1.12),(-.78,1.12),(-.8,1.72),(-.72,1.72)],s*.62,.06);prisma(d.neg,[(-.76,1.66),(-.76,1.6),(-1.6,1.12),(-1.7,1.12)],s*.62,.05)
+        K('sto','tra',[(.72,.74),(.86,.74),(.86,1.08),(.72,1.08)],.012,0,True) if s>0 else None
+        bloque(d.neg,s*.86,.26,-1.86,.3,.3,.012)
+    bloque(d.neg,0,.95,2.4,.86,.05,.05);bloque(d.neg,0,1.7,-.76,1.3,.06,.06)
+    bloque(d.neg,0,1.76,.12,1.12,.05,.08)
+    for x in(-.42,-.14,.14,.42):tubo(d.neg,x,1.81,.12,.085,.07);tubo(d.far,x,1.81,.165,.07,.01)
+    bloque(d.neg,0,.5,-2.3,1.8,.16,.14,0,.03)
+    # auxilio en la caja
+    tubo(d.neg,0,1.2,-1.2,.38,.2,24);tubo(d.sec,0,1.2,-1.31,.2,.02,16)
+    K('neg','arr',[(-.3,1.2),(.3,1.2),(.26,1.5),(-.26,1.5)],.004,1,False)
+    if d.alta:
+        lin('neg','lado',[(.86,1.08),(.86,.7),(.8,.5),(-.42,.5),(-.46,1.1)],.008,.002);lin('neg','lado',[(-.6,.5),(-.6,1.1)],.012,.002);lin('neg','tra',[(-.68,.66),(-.68,1.1)],.01,.003,True);lin('neg','arr',[(.72,1.05),(.74,2.05),(0,2.16)],.008,.002);K('neg','lado',[(-.36,.95),(-.2,.95),(-.2,.98),(-.36,.98)],.009)
+        lin('sec','tra',[(-.3,.88),(.3,.88)],.05,.006,False)
+    tubo(d.sec,.6,.34,-2.3,.05,.2)
+
+def d_filo(d):
+    K,lin=d.K,d.lin
+    tomas(d.cu,d.neg,[(-.8,.17),(-.24,.17),(-.3,.3),(-.8,.36)]);hueco(d.cu,[(.24,.17),(.8,.17),(.8,.36),(.3,.3)],2.7,C.boca);hueco(d.cu,[(-.8,.36),(.8,.36),(.72,.56),(-.72,.56)],-2.6,-2.1)
+    lin('far','fre',[(.44,.455),(.86,.53)],.022,.012);lin('far','fre',[(.86,.53),(.84,.43)],.018,.012);K('neg','fre',[(.4,.4),(.86,.4),(.88,.55),(.42,.47)],.005,0,True,2)
+    # tomas laterales profundas y tapa del motor con persianas
+    hueco2=[(-.42,.36),(-.86,.34),(-.9,.72),(-.7,.76)]
+    for s in(1,-1):
+        bm=bmesh.new();a=[bm.verts.new(B((s*1.2,y,z))) for z,y in hueco2];b=[bm.verts.new(B((s*.72,y,z-.12))) for z,y in hueco2]
+        bm.faces.new(a);bm.faces.new(b[::-1])
+        for i in range(4):bm.faces.new((a[i],b[i],b[(i+1)%4],a[(i+1)%4]))
+        corte(d.cu,bm)
+    for q in range(5 if d.alta else 2):
+        z=-1.18-q*(.17 if d.alta else .4);K('neg','arr',[(-.42,z),(.42,z),(.4,z-.1),(-.4,z-.1)],.006,0,False,1,z>-1.0)
+    K('neg','arr',[(.3,1.62),(.62,1.5),(.62,1.72),(.36,1.86)],.005,1,True,1.5)
+    if d.alta:
+        lin('neg','lado',[(.86,.68),(.84,.4),(.74,.22),(-.36,.22),(-.4,.5),(-.5,.8)],.007,.002);lin('neg','arr',[(.7,1.3),(.5,2.1),(0,2.2)],.007,.002);lin('sec','lado',[(.8,.27),(-.38,.27)],.02,.004)
+    K('neg','tra',[(-.84,.62),(.84,.62),(.84,.72),(-.84,.72)],.005,0,False);lin('sto','tra',[(-.82,.67),(.82,.67)],.026,.012,False)
+    for x in(.62,.74):lin('sto','tra',[(x,.64),(x+.05,.7)],.03,.013)
+    labio(d.neg,.12,2.26,.3,.97,.4);zocalo(d.neg,d.pin,.14,1.8,.93);difusor(d.neg,-2.3,.15);escapes(d,(-.16,0,.16),.52,-2.28,.055);aleron(d.al,-2.1,.8,1.08,.94,.6)
+
+BASE=NS(R=.34,ejes=(1.33,-1.33),ra=.407,al=.03,recto=1,corona=3,nervio=.02,cintura=.018,boca=2.02,largo=4.0,fondo=.17,y0=.84,y1=1.35,lunp=(1,.75),caja=.5,
+ trompa=((0,2.27),(.18,2.33),(.45,2.33),(.7,2.32),(.85,2.3),(1,2.25)),cola=((0,-2.16),(.25,-2.28),(.55,-2.32),(.8,-2.31),(1,-2.3)),pd=(.2,3.6,4),pt=(.08,3.6,4),
+ piso=((-2.3,.36),(-1.8,.2),(-1.2,.15),(1.6,.15),(2.3,.17)),hombro=((-2.3,.975),(-1.6,.97),(-1.0,.945),(0,.925),(.9,.905),(1.5,.875),(2.0,.825),(2.3,.77)),
+ centro=((-2.3,1.0),(-1.9,.99),(-1.2,.98),(0,.95),(.9,.94),(1.5,.905),(2.0,.85),(2.3,.79)),ancho=((-2.3,.885),(-1.5,.9),(-.7,.885),(.2,.88),(1,.885),(1.5,.895),(2.3,.875)),
+ perfil=((0,.965),(.12,.99),(.35,.985),(.5,.972),(.66,1.008),(.82,.995),(1,.945)),bultos=((1.33,.56,.08),(-1.33,.63,.085)),bv=((0,.85),(.4,1),(.72,.95),(.86,.45),(1,.1)),lomos=((1.33,.022),(-1.33,.015)),
+ ZD=((0,1.06),(.5,.74),(.85,.47),(1,.33)),ZA=((0,-1.64),(.4,-1.39),(.8,-1.11),(1,-.95)),envuelve=(.15,.09),ac=((0,.815),(.3,.79),(.7,.715),(1,.635)),acz=((-1.64,.9),(-1.0,.965),(-.4,1),(.5,1),(1,.95)),techo=((-.95,1.34),(-.3,1.365),(.33,1.34)),
+ ventanas=([(.68,.965),(.5,1.09),(.23,1.27),(-.25,1.285),(-.29,.975)],[(-.35,.98),(-.31,1.285),(-.88,1.27),(-1.1,1.12),(-1.27,.995)]),
+ parab=[(-.745,.2),(.745,.2),(.615,.92),(-.615,.92)],luneta=[(-.64,.32),(.64,.32),(.56,.92),(-.56,.92)],espejo=(.95,1.02,.61))
+def auto(id,det,**k):return NS({**BASE,**k,'id':id,'detalle':det})
+AUTOS=[auto('cupe',d_cupe),
+ auto('gt',d_gt,recto=0,corona=2.2,cintura=.045,y1=1.335,
+  trompa=((0,2.24),(.18,2.33),(.45,2.33),(.68,2.29),(.85,2.2),(1,2.06)),cola=((0,-2.1),(.25,-2.26),(.55,-2.32),(.8,-2.27),(1,-2.3)),pd=(.36,2.6,3),pt=(.12,2.6,3),
+  hombro=((-2.3,.97),(-1.7,.965),(-1.1,.93),(0,.875),(.9,.86),(1.5,.815),(2.0,.735),(2.3,.655)),centro=((-2.3,1.035),(-1.9,.985),(-1.2,.98),(0,.93),(.9,.925),(1.5,.865),(2.0,.77),(2.3,.675)),
+  ancho=((-2.3,.86),(-1.5,.92),(-.7,.875),(.2,.86),(1,.885),(1.5,.9),(2.3,.86)),perfil=((0,.955),(.12,.985),(.35,.985),(.5,.957),(.66,1.012),(.82,.985),(1,.895)),
+  bultos=((1.33,.5,.075),(-1.33,.56,.085)),bv=((0,.7),(.4,1),(.75,.85),(1,.15)),lomos=((1.33,.06),(-1.33,.05)),
+  ZD=((0,1.0),(.5,.6),(.85,.26),(1,.1)),ZA=((0,-1.86),(.4,-1.42),(.8,-.94),(1,-.66)),envuelve=(.22,.16),ac=((0,.79),(.3,.765),(.7,.67),(1,.565)),acz=((-1.86,.74),(-1.1,.9),(-.4,1),(.5,1),(1,.93)),techo=((-.66,1.31),(-.25,1.345),(.1,1.32)),
+  ventanas=([(.6,.93),(.32,1.09),(.0,1.235),(-.24,1.268),(-.29,.95)],[(-.35,.955),(-.3,1.27),(-.62,1.24),(-.98,1.11),(-1.2,.995)]),parab=[(-.73,.16),(.73,.16),(.545,.93),(-.545,.93)],luneta=[(-.56,.3),(.56,.3),(.47,.93),(-.47,.93)],lunp=(.8,.6),espejo=(.93,1.0,.57)),
+ auto('chango',d_chango,R=.32,ejes=(1.2,-1.2),ra=.385,boca=1.62,largo=3.3,y0=.86,y1=1.42,al=.045,
+  trompa=((0,1.86),(.18,1.92),(.5,1.92),(.8,1.9),(1,1.84)),cola=((0,-1.76),(.25,-1.85),(.55,-1.88),(.8,-1.86),(1,-1.83)),pd=(.14,3.6,4),pt=(.07,3.6,4),
+  piso=((-1.88,.3),(-1.5,.2),(-1.0,.16),(1.3,.16),(1.9,.18)),hombro=((-1.9,.98),(-1.0,.97),(0,.945),(.9,.92),(1.4,.89),(1.9,.82)),centro=((-1.9,1.0),(-1.0,.99),(0,.96),(.9,.95),(1.4,.92),(1.9,.845)),
+  ancho=((-1.9,.84),(-1.2,.855),(0,.845),(1.2,.85),(1.9,.83)),bultos=((1.2,.5,.1),(-1.2,.52,.1)),lomos=((1.2,.02),(-1.2,.0)),
+  ZD=((0,1.02),(.5,.78),(.85,.56),(1,.42)),ZA=((0,-1.86),(.4,-1.76),(.8,-1.6),(1,-1.46)),envuelve=(.13,.07),ac=((0,.8),(.3,.785),(.7,.725),(1,.65)),acz=((-1.86,.95),(-1.0,.98),(-.4,1),(.5,1),(1,.96)),techo=((-1.46,1.41),(-.5,1.445),(.42,1.41)),
+  ventanas=([(.68,.99),(.52,1.12),(.3,1.33),(-.35,1.355),(-.38,1.0)],[(-.46,1.0),(-.43,1.355),(-1.2,1.33),(-1.42,1.02)]),parab=[(-.73,.2),(.73,.2),(.63,.92),(-.63,.92)],luneta=[(-.66,.3),(.66,.3),(.58,.9),(-.58,.9)],lunp=(.35,1),espejo=(.92,1.05,.62)),
+ auto('puestero',d_puestero,R=.41,ejes=(1.42,-1.42),ra=.5,al=.05,boca=2.0,fondo=.4,largo=4.1,nervio=.03,y0=1.05,y1=1.68,cintura=.0,
+  piso=((-2.3,.5),(-1.8,.44),(1.8,.44),(2.3,.5)),hombro=((-2.3,1.14),(-.6,1.13),(0,1.12),(1.0,1.1),(1.6,1.08),(2.3,1.02)),centro=((-2.3,1.14),(-.6,1.13),(0,1.13),(1.0,1.14),(1.6,1.12),(2.3,1.05)),
+  ancho=((-2.3,.9),(0,.9),(2.3,.9)),bultos=((1.42,.62,.09),(-1.42,.62,.08)),bv=((0,1),(.5,1),(.75,.8),(.9,.3),(1,.05)),lomos=((1.42,.02),(-1.42,0)),pd=(.12,4,4),pt=(.03,4,4),
+  ZD=((0,1.08),(.5,.8),(.85,.56),(1,.42)),ZA=((0,-.62),(.4,-.6),(.8,-.57),(1,-.52)),envuelve=(.13,.03),ac=((0,.84),(.3,.825),(.7,.765),(1,.7)),acz=((-.7,.985),(0,1),(1,.97)),techo=((-.52,1.68),(0,1.705),(.42,1.68)),
+  ventanas=([(.74,1.18),(.58,1.33),(.36,1.57),(-.4,1.6),(-.44,1.18)],),parab=[(-.77,.18),(.77,.18),(.67,.92),(-.67,.92)],luneta=[(-.6,.25),(.6,.25),(.55,.85),(-.55,.85)],lunp=(.15,1),espejo=(1.0,1.26,.68)),
+ auto('filo',d_filo,caja=.2,ra=.385,corona=2.6,nervio=0,cintura=.03,boca=2.0,y0=.62,y1=1.12,al=.025,
+  trompa=((0,2.3),(.2,2.36),(.5,2.36),(.8,2.33),(1,2.28)),cola=((0,-2.1),(.3,-2.2),(.6,-2.24),(.85,-2.26),(1,-2.27)),pd=(.3,2.8,3),pt=(.06,3.6,4),
+  piso=((-2.3,.32),(-1.8,.17),(-1.2,.13),(1.6,.13),(2.3,.14)),hombro=((-2.3,.84),(-1.6,.85),(-1.0,.81),(0,.76),(.7,.78),(1.33,.8),(1.8,.7),(2.36,.51)),centro=((-2.3,.86),(-1.6,.88),(-1.0,.86),(0,.8),(.9,.74),(1.4,.66),(2.0,.55),(2.36,.47)),
+  ancho=((-2.3,.93),(-1.4,.95),(-.6,.92),(.2,.89),(1,.9),(1.5,.92),(2.3,.9)),perfil=((0,.965),(.12,.99),(.35,.975),(.5,.96),(.66,1.01),(.82,.985),(1,.9)),bultos=((1.33,.52,.05),(-1.33,.62,.07)),lomos=((1.33,.05),(-1.33,.03)),
+  ZD=((0,1.5),(.5,.95),(.85,.5),(1,.28)),ZA=((0,-2.1),(.4,-1.55),(.8,-.92),(1,-.5)),envuelve=(.32,.1),ac=((0,.8),(.3,.76),(.7,.65),(1,.53)),acz=((-2.1,.6),(-1.2,.78),(-.4,1),(.5,1),(1.4,.9)),techo=((-.5,1.1),(-.1,1.13),(.28,1.11)),
+  ventanas=([(.72,.8),(.4,.93),(.08,1.055),(-.26,1.06),(-.42,.84)],),parab=[(-.72,.26),(.72,.26),(.5,.93),(-.5,.93)],luneta=[(-.36,.62),(.36,.62),(.34,.92),(-.34,.92)],lunp=(1,.6),espejo=(.96,.86,.62))]
+def exportar(obs,ruta):
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in obs:o.select_set(True)
+    bpy.ops.export_scene.gltf(filepath=ruta,export_format='GLB',use_selection=True,export_materials='NONE',export_vertex_color='ACTIVE',export_animations=False)
+def todo(solo=None):
+    mats();r={}
+    for c in AUTOS:
+        if solo and c['id'] not in solo:continue
+        for al,n in((True,'a'),(False,'b')):
+            k=bpy.data.collections.new(c['id']+'_'+n);bpy.context.scene.collection.children.link(k);r[c['id'],n]=hacer(k,al,c)
+            print('AUTO',c['id'],n,sum(sum(len(p.vertices)-2 for p in o.data.polygons) for o in r[c['id'],n]))
+    k=bpy.data.collections.new('rueda');bpy.context.scene.collection.children.link(k);r['rueda']=[rueda(k,True,'_a'),rueda(k,False,'_b')]
+    return r

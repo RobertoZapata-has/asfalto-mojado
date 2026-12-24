@@ -24,6 +24,9 @@ El auto acelera solo.
 - `tex/`: imágenes. Vidrieras, neones, publicidades, fachada y cordillera hechas con Gemini; asfalto, vereda y ladrillo de [ambientCG](https://ambientcg.com) (Road007, Concrete047A, Concrete049, Bricks105), licencia CC0.
 - `son/`: música y efectos originales, sintetizados para el juego. Los tres temas y `efectos.mp3` se cargan al empezar a jugar.
 
-## El auto
+## Autos y pistas
 
-Modelo original hecho en Blender. `herramientas/auto.py` lo arma entero; `mod/auto.glb` es el resultado (piezas `_a` detalladas y `_b` livianas) y `herramientas/decoracion.png` es la pintura.
+Cinco autos originales modelados en Blender (Tupungato, Viento Blanco, Chango, Puestero y Filo) y cuatro pistas (Centro, Zona industrial, Ruta del vino y Alta montaña).
+
+- `herramientas/autos.py` arma los autos, `herramientas/autos.glb` es el resultado y `herramientas/paquete.py` lo achica para el juego (`mod/autos.bin`).
+- El manejo de cada auto está en `AUTOS` y el trazado y clima de cada pista en `PISTAS`, al principio de `index.html`.
