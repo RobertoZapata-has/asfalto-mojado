@@ -386,6 +386,43 @@ def d_filo(d):
     for x in(.62,.74):lin('sto','tra',[(x,.64),(x+.05,.7)],.03,.013)
     labio(d.neg,.12,2.26,.3,.97,.4);zocalo(d.neg,d.pin,.14,1.8,.93);difusor(d.neg,-2.3,.15);escapes(d,(-.16,0,.16),.52,-2.28,.055);aleron(d.al,-2.1,.8,1.08,.94,.6)
 
+def d_zaino(d): # cupé larga de los 70, preparada: careta hundida, tomas en el capó, caños al costado
+    K,lin=d.K,d.lin
+    hueco(d.cu,[(-.8,.56),(.8,.56),(.83,.75),(-.83,.75)],2.8,2.16);tomas(d.cu,d.neg,[(-.56,.24),(.56,.24),(.5,.4),(-.5,.4)])
+    for s in(-1,1): # cuatro faros redondos: el de afuera más grande
+        for x,r_ in((.665,.088),(.465,.064)):
+            q=28 if d.alta else 14;tubo(d.neg,s*x,.655,2.2,r_+.022,.13,q);tubo(d.sec,s*x,.655,2.262,r_+.012,.016,q);tubo(d.far,s*x,.655,2.268,r_,.02,q)
+    for y in((.6,.655,.71) if d.alta else (.655,)):bloque(d.neg,0,y,2.2,.76,.016,.05,0,0)
+    bloque(d.sec,0,.655,2.235,.74,.012,.012,0,0);rejas(d.neg,(.28,.32,.36),2.2,1.0,.05,d.alta)
+    bloque(d.neg,0,.475,2.3,1.6,.075,.12,0,.02)
+    # capó: joroba con dos bocas y trabas
+    prisma(d.pin,[(1.62,.9),(1.58,1.0),(1.5,1.02),(.98,.985),(.86,.93)],0,.62);bloque(d.neg,0,.965,1.612,.52,.06,.03,-.3,0)
+    if d.alta:bloque(d.pin,0,.965,1.62,.03,.075,.04,-.3,0)
+    for s in(-1,1):
+        K('neg','arr',[(s*.5,1.25),(s*.7,1.25),(s*.68,1.5),(s*.52,1.5)],.004,0,False,1.5)
+        if d.alta:
+            for q in range(3):bloque(d.pin,s*.6,.915-q*.004,1.3+q*.075,.17,.012,.05,.35,0)
+            tubo(d.sec,s*.66,.885,1.98,.018,.012)
+        tubo(d.sec,s*.95,.2,-.06,.05,1.5);tubo(d.neg,s*.95,.2,-.83,.038,.06);bloque(d.neg,s*.93,.27,-.05,.06,.04,1.3,0,0)
+        prisma(d.neg,[(1.84,.13),(2.26,.12),(2.26,.19),(1.88,.26)],s*.91,.014)
+    # salidas de aire detrás de la rueda delantera
+    for q in range(3):K('neg','lado',[(.83-q*.085,.5),(.79-q*.085,.5),(.75-q*.085,.72),(.79-q*.085,.72)],.006)
+    if d.alta:
+        lin('neg','lado',[(.5,.87),(.52,.6),(.47,.3),(-.72,.3),(-.78,.55),(-.72,.87)],.007,.002);K('sec','lado',[(-.62,.79),(-.44,.79),(-.44,.81),(-.62,.81)],.009)
+        lin('neg','arr',[(.72,.86),(.74,1.6),(.74,2.12),(0,2.2)],.007,.002);lin('neg','arr',[(.66,-1.98),(.66,-2.24)],.007,.002)
+        lin('sec','lado',[(2.2,.5),(1.8,.5)],.012,.004);lin('sec','lado',[(.86,.4),(-.8,.4)],.012,.004);lin('sec','lado',[(-1.82,.5),(-2.2,.5)],.012,.004)
+    # persiana en la luneta
+    for q in range(6 if d.alta else 3):
+        v=.2+q*(.125 if d.alta else .26);z=ip(v,*C.ZA);y=C.y0+v*(C.y1-C.y0);w=ip(v,*C.ac)*ip(z,*C.acz)*1.5
+        bloque(d.neg,0,y+.075,z-.03,w,.016,.15,.12,0)
+    for s in(-1,1):prisma(d.neg,[(ip(v,*C.ZA)-dz,C.y0+v*(C.y1-C.y0)+dy) for v,dz,dy in((.12,.02,.03),(.9,.02,.03),(.9,.02,.07),(.12,.05,.09))],s*.5,.02)
+    # cola: tres tramos de luz por lado y ala corta
+    K('neg','tra',[(-.8,.62),(.8,.62),(.8,.8),(-.8,.8)],.005,0,False)
+    K('sto','tra',[(.2,.735),(.76,.735),(.76,.77),(.2,.77)],.014);K('sto','tra',[(.3,.66),(.76,.66),(.76,.695),(.34,.695)],.014)
+    bloque(d.neg,0,.45,-2.32,1.62,.08,.1,0,.02);tubo(d.sec,0,.71,-2.35,.045,.02)
+    prisma(d.al,[(-1.95,.985),(-2.22,1.0),(-2.42,1.1),(-2.4,1.055),(-2.3,.95)],0,1.56)
+    labio(d.neg,.13,2.24,.1,.93,.3);difusor(d.neg,-2.34,.18,(-.36,-.12,.12,.36))
+
 BASE=NS(R=.34,ejes=(1.33,-1.33),ra=.407,al=.03,recto=1,corona=3,nervio=.02,cintura=.018,boca=2.02,largo=4.0,fondo=.17,y0=.84,y1=1.35,lunp=(1,.75),caja=.5,
  trompa=((0,2.27),(.18,2.33),(.45,2.33),(.7,2.32),(.85,2.3),(1,2.25)),cola=((0,-2.16),(.25,-2.28),(.55,-2.32),(.8,-2.31),(1,-2.3)),pd=(.2,3.6,4),pt=(.08,3.6,4),
  piso=((-2.3,.36),(-1.8,.2),(-1.2,.15),(1.6,.15),(2.3,.17)),hombro=((-2.3,.975),(-1.6,.97),(-1.0,.945),(0,.925),(.9,.905),(1.5,.875),(2.0,.825),(2.3,.77)),
@@ -419,7 +456,15 @@ AUTOS=[auto('cupe',d_cupe),
   piso=((-2.3,.32),(-1.8,.17),(-1.2,.13),(1.6,.13),(2.3,.14)),hombro=((-2.3,.84),(-1.6,.85),(-1.0,.81),(0,.76),(.7,.78),(1.33,.8),(1.8,.7),(2.36,.51)),centro=((-2.3,.86),(-1.6,.88),(-1.0,.86),(0,.8),(.9,.74),(1.4,.66),(2.0,.55),(2.36,.47)),
   ancho=((-2.3,.93),(-1.4,.95),(-.6,.92),(.2,.89),(1,.9),(1.5,.92),(2.3,.9)),perfil=((0,.965),(.12,.99),(.35,.975),(.5,.96),(.66,1.01),(.82,.985),(1,.9)),bultos=((1.33,.52,.05),(-1.33,.62,.07)),lomos=((1.33,.05),(-1.33,.03)),
   ZD=((0,1.5),(.5,.95),(.85,.5),(1,.28)),ZA=((0,-2.1),(.4,-1.55),(.8,-.92),(1,-.5)),envuelve=(.32,.1),ac=((0,.8),(.3,.76),(.7,.65),(1,.53)),acz=((-2.1,.6),(-1.2,.78),(-.4,1),(.5,1),(1.4,.9)),techo=((-.5,1.1),(-.1,1.13),(.28,1.11)),
-  ventanas=([(.72,.8),(.4,.93),(.08,1.055),(-.26,1.06),(-.42,.84)],),parab=[(-.72,.26),(.72,.26),(.5,.93),(-.5,.93)],luneta=[(-.36,.62),(.36,.62),(.34,.92),(-.34,.92)],lunp=(1,.6),espejo=(.96,.86,.62))]
+  ventanas=([(.72,.8),(.4,.93),(.08,1.055),(-.26,1.06),(-.42,.84)],),parab=[(-.72,.26),(.72,.26),(.5,.93),(-.5,.93)],luneta=[(-.36,.62),(.36,.62),(.34,.92),(-.34,.92)],lunp=(1,.6),espejo=(.96,.86,.62)),
+ auto('zaino',d_zaino,R=.35,ejes=(1.4,-1.36),ra=.42,al=.05,cintura=.02,nervio=.012,largo=4.1,boca=2.02,y0=.84,y1=1.33,corona=3.4,
+  trompa=((0,2.2),(.2,2.26),(.5,2.32),(.72,2.36),(.88,2.39),(1,2.36)),cola=((0,-2.12),(.25,-2.24),(.55,-2.34),(.8,-2.36),(1,-2.3)),pd=(.07,3,3),pt=(.05,3.6,4),
+  piso=((-2.35,.38),(-1.85,.24),(-1.2,.17),(1.7,.17),(2.3,.19)),hombro=((-2.35,.93),(-1.8,.97),(-1.3,.975),(-.6,.92),(.2,.895),(1.0,.89),(1.7,.87),(2.35,.83)),
+  centro=((-2.35,.96),(-1.8,1.0),(-1.2,.98),(-.3,.94),(.9,.92),(1.7,.895),(2.35,.85)),ancho=((-2.35,.87),(-1.5,.9),(-.6,.87),(.4,.875),(1.4,.885),(2.35,.875)),
+  perfil=((0,.965),(.12,.985),(.35,.985),(.5,.98),(.66,1.01),(.82,.99),(1,.93)),bultos=((1.4,.52,.095),(-1.36,.6,.12)),bv=((0,.9),(.4,1),(.72,.95),(.86,.5),(1,.12)),lomos=((1.4,.01),(-1.36,.03)),
+  ZD=((0,.74),(.5,.46),(.85,.24),(1,.12)),ZA=((0,-2.0),(.4,-1.62),(.8,-1.2),(1,-.94)),envuelve=(.1,.05),ac=((0,.8),(.3,.775),(.7,.705),(1,.63)),acz=((-2.0,.88),(-1.2,.95),(-.5,1),(.4,1),(.8,.96)),techo=((-.94,1.31),(-.45,1.345),(.12,1.32)),
+  ventanas=([(.38,.955),(.24,1.08),(.02,1.255),(-.5,1.27),(-.56,.96)],[(-.62,.96),(-.57,1.27),(-.92,1.255),(-1.12,1.15),(-1.0,.965)]),
+  parab=[(-.73,.2),(.73,.2),(.61,.92),(-.61,.92)],luneta=[(-.6,.16),(.6,.16),(.54,.92),(-.54,.92)],lunp=(1,.6),espejo=(.95,1.0,.36))]
 def patona(col,alta,sf): # rueda todoterreno para la arena
     bm=bmesh.new();L=bm.loops.layers.float_color.new('Col')
     def torno(pf,n,c):
@@ -444,6 +489,21 @@ def patona(col,alta,sf): # rueda todoterreno para la arena
                 f=bm.faces.new([v[i] for i in c])
                 for l in f.loops:l[L]=(*go,1)
     bmesh.ops.recalc_face_normals(bm,faces=bm.faces);o=obj('patona'+sf,bm,'rueda',col);filos(o,32);return o
+def lona(col,partes): # tela que cae sobre el auto tapado
+    from mathutils import Matrix
+    S=bpy.context.scene;bm=bmesh.new()
+    for o in partes:bm.from_mesh(o.data)
+    bpy.context.view_layer.update();base=obj('choque',bm,'negro',col);m=base.modifiers.new('r','REMESH');m.mode='VOXEL';m.voxel_size=.07;aplicar(base)
+    b=bmesh.new();bmesh.ops.create_grid(b,size=12);piso=obj('choque2',b,'negro',col)
+    for q in(base,piso):q.modifiers.new('c','COLLISION');q.collision.thickness_outer=.03;q.collision.cloth_friction=25 if q is base else 8
+    b=bmesh.new();bmesh.ops.create_grid(b,x_segments=52,y_segments=84,size=1,matrix=Matrix.Translation((0,.02,1.62))@Matrix.Diagonal((1.95,3.15,1,1)))
+    for v in b.verts:v.co.z+=.02*math.sin(v.co.x*9+v.co.y*3)+.02*math.sin(v.co.y*7)
+    t=obj('zaino_lona_a',b,'negro',col);m=t.modifiers.new('t','CLOTH');k=m.settings;k.quality=6;k.mass=.35;k.tension_stiffness=k.compression_stiffness=18;k.shear_stiffness=6;k.bending_stiffness=.25;k.air_damping=2;m.collision_settings.distance_min=.02;m.collision_settings.collision_quality=3;m.point_cache.frame_end=80
+    S.frame_end=80
+    for f in range(1,81):S.frame_set(f)
+    aplicar(t);z=[v.co.z for v in t.data.vertices];print('LONA',min(z),max(z),len(z));b=bmesh.new();b.from_mesh(t.data);bmesh.ops.smooth_vert(b,verts=b.verts,factor=.35,use_axis_x=True,use_axis_y=True,use_axis_z=True);b.to_mesh(t.data);b.free()
+    for q in(base,piso):bpy.data.objects.remove(q)
+    return t
 def exportar(obs,ruta):
     bpy.ops.object.select_all(action='DESELECT')
     for o in obs:o.select_set(True)
@@ -455,5 +515,6 @@ def todo(solo=None):
         for al,n in((True,'a'),(False,'b')):
             k=bpy.data.collections.new(c['id']+'_'+n);bpy.context.scene.collection.children.link(k);r[c['id'],n]=hacer(k,al,c)
             print('AUTO',c['id'],n,sum(sum(len(p.vertices)-2 for p in o.data.polygons) for o in r[c['id'],n]))
+    if ('zaino','a') in r:r['lona']=[lona(r['zaino','b'][0].users_collection[0],[o for o in r['zaino','b'] if not o.name.startswith('zaino_vidrio')])]
     k=bpy.data.collections.new('rueda');bpy.context.scene.collection.children.link(k);r['rueda']=[rueda(k,True,'_a'),rueda(k,False,'_b'),patona(k,True,'_a'),patona(k,False,'_b')]
     return r
