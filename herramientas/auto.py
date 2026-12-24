@@ -49,43 +49,49 @@ def cajon(us,vs,ts,f,abajo=True,fil=None): # caja en grilla, cada punto pasa por
     bmesh.ops.recalc_face_normals(bm,faces=bm.faces);return bm
 def filo(a,b): # aristas marcadas: hombro, línea del costado, borde del capó y de la cola
     for q in(1,.66):
-        if abs(a[0])==1 and a[0]==b[0] and a[1]==b[1]==q:return .62 if q==1 else .5
-    if a[1]==b[1]==1 and a[2]==b[2] and a[2] in(0,1):return .9 if a[2]==0 else .5
+        if abs(a[0])==1 and a[0]==b[0] and a[1]==b[1]==q:return .8 if q==1 else .6
+    if a[1]==b[1]==1 and a[2]==b[2] and a[2] in(0,1):return .92 if a[2]==0 else .8
     if a[1]==b[1]==.05 and a[2]==b[2]==1:return .6
     if a[1]==b[1]==1 and abs(a[0])==.42 and a[0]==b[0] and min(a[2],b[2])>=.68:return .55
     return 0
 g=lambda d,s:math.exp(-(d/s)**2)
 # ── carrocería ──
 def fcuerpo(u,v,t):
-    zd=ip(v,(0,2.24),(.18,2.33),(.45,2.33),(.68,2.29),(.85,2.2),(1,2.06)) # trompa
-    za=ip(v,(0,-2.1),(.25,-2.26),(.55,-2.32),(.8,-2.27),(1,-2.3))       # cola
+    zd=ip(v,(0,2.27),(.18,2.33),(.45,2.33),(.7,2.32),(.85,2.3),(1,2.25)) # trompa casi vertical
+    za=ip(v,(0,-2.16),(.25,-2.28),(.55,-2.32),(.8,-2.31),(1,-2.3))       # cola
     au=abs(u);z=za+(zd-za)*t
-    if t>.5:z-=.36*au**2.6*((t-.5)*2)**3
-    else:z+=.12*au**2.6*((.5-t)*2)**3
+    if t>.5:z-=.2*au**3.6*((t-.5)*2)**4
+    else:z+=.08*au**3.6*((.5-t)*2)**4
     piso=ip(z,(-2.3,.36),(-1.8,.2),(-1.2,.15),(1.6,.15),(2.3,.17))
-    hom=ip(z,(-2.3,.97),(-1.7,.965),(-1.1,.93),(0,.875),(.9,.86),(1.5,.815),(2.0,.735),(2.3,.655))   # hombro
-    centro=ip(z,(-2.3,1.035),(-1.9,.985),(-1.2,.98),(0,.93),(.9,.925),(1.5,.865),(2.0,.77),(2.3,.675)) # eje del capó
-    w=ip(z,(-2.3,.86),(-1.5,.92),(-.7,.875),(.2,.86),(1,.885),(1.5,.9),(2.3,.86))
-    perfil=ip(v,(0,.955),(.12,.985),(.35,.985),(.5,.957),(.66,1.012),(.82,.985),(1,.895))
+    hom=ip(z,(-2.3,.975),(-1.6,.97),(-1.0,.945),(0,.925),(.9,.905),(1.5,.875),(2.0,.825),(2.3,.77))
+    centro=ip(z,(-2.3,1.0),(-1.9,.99),(-1.2,.98),(0,.95),(.9,.94),(1.5,.905),(2.0,.85),(2.3,.79))
+    w=ip(z,(-2.3,.885),(-1.5,.9),(-.7,.885),(.2,.88),(1,.885),(1.5,.895),(2.3,.875))
+    perfil=ip(v,(0,.965),(.12,.99),(.35,.985),(.5,.972),(.66,1.008),(.82,.995),(1,.945))
     b=.0
-    for e,s in((EJE,.5),(-EJE,.56)):b+=g(z-e,s)*(.085 if e<0 else .075)*ip(v,(0,.7),(.4,1),(.75,.85),(1,.15))
-    cintura=-.045*g(z+.05,.75)*ip(v,(0,0),(.2,.7),(.42,1),(.62,.3),(1,0)) # costado hundido entre las ruedas
+    for e,s in((EJE,.5),(-EJE,.56)):b+=math.exp(-((z-e)/(s*1.12))**4)*(.085 if e<0 else .08)*ip(v,(0,.85),(.4,1),(.72,.95),(.86,.45),(1,.1))
+    cintura=-.018*g(z+.05,.75)*ip(v,(0,0),(.2,.7),(.42,1),(.62,.3),(1,0)) # costado hundido entre las ruedas
     x=u*(w*perfil+b*(1 if au>.7 else au)+cintura*(1 if au>.7 else 0))
     if v>=.999:
-        y=hom+(centro-hom)*(1-au**2.2)
-        for e,h in((EJE,.06),(-EJE,.05)):y+=h*g(z-e,.42)*g(au-.8,.2) # lomos sobre las ruedas
+        y=hom+(centro-hom)*(1-au**3)
+        for e,h in((EJE,.022),(-EJE,.015)):y+=h*g(z-e,.42)*g(au-.8,.2) # lomos sobre las ruedas
         y+=.02*g(au-.42,.1)*ip(z,(.9,0),(1.2,1),(1.9,1),(2.2,0))     # nervios del capó
     else:y=piso+(hom-piso)*v
     return x,y,z
+ZD=((0,1.06),(.5,.74),(.85,.47),(1,.33));ZA=((0,-1.64),(.4,-1.39),(.8,-1.11),(1,-.95)) # parabrisas y luneta
 def fcabina(u,v,t):
-    au=abs(u);k=max(0,v)
-    zd=ip(k,(0,1.0),(.5,.6),(.85,.26),(1,.1));za=ip(k,(0,-1.86),(.4,-1.42),(.8,-.94),(1,-.66))
+    au=abs(u);k=max(0,v);zd=ip(k,*ZD);za=ip(k,*ZA)
     z=za+(zd-za)*t
-    z-=(.22*au**2.2 if t>.5 else -.16*au**2.2)*abs(t-.5)*2
-    y=.84+(1.335-.84)*v
-    an=ip(k,(0,.79),(.3,.765),(.7,.67),(1,.565))*ip(z,(-1.86,.74),(-1.1,.9),(-.4,1),(.5,1),(1,.93))
-    if v>=.999:y=ip(z,(-.66,1.31),(-.25,1.345),(.1,1.32))+.035*(1-au**2)
+    z-=(.15*au**2.6 if t>.5 else -.09*au**2.6)*abs(t-.5)*2
+    y=.84+(1.35-.84)*v
+    an=ip(k,(0,.815),(.3,.79),(.7,.715),(1,.635))*ip(z,(-1.64,.9),(-1.0,.965),(-.4,1),(.5,1),(1,.95))
+    if v>=.999:y=ip(z,(-.95,1.34),(-.3,1.365),(.33,1.34))+.025*(1-au**2.4)
     return u*an,y,z
+def filoc(a,b):
+    if abs(a[0])==1 and a[0]==b[0]:
+        if a[1]==b[1]==1:return .55
+        if a[2]==b[2] and a[2] in(0,1):return .45
+    if a[1]==b[1]==1 and a[2]==b[2] and a[2] in(0,1):return .5
+    return 0
 def arco(o,n): # pasarruedas
     for i,(e,r) in enumerate(((EJE,.405),(-EJE,.41))):
         bm=bmesh.new();bmesh.ops.create_cone(bm,cap_ends=True,segments=n,radius1=r,radius2=r,depth=.62)
@@ -165,7 +171,7 @@ def hacer(col,alta):
     us=[-1,-.93,-.72,-.42,0,.42,.72,.93,1];vs=[0,.05,.18,.36,.5,.66,.82,.94,1] if alta else [0,.1,.36,.66,.92,1]
     ts=[0,.02,.07,.13,.18,.215,.25,.3,.37,.45,.53,.61,.68,.74,.785,.82,.87,.925,.97,1] if alta else [0,.04,.13,.215,.3,.45,.61,.74,.785,.87,.96,1]
     cu=obj('cu',cajon(us,vs,ts,fcuerpo,True,filo),'pintado',col)
-    uc=[-1,-.94,-.6,0,.6,.94,1];ca=obj('ca',cajon(uc,[-.1,.12,.34,.56,.78,.93,1],[0,.05,.18,.34,.5,.66,.82,.95,1] if alta else [0,.1,.34,.66,.92,1],fcabina,False),'pintado',col)
+    uc=[-1,-.94,-.6,0,.6,.94,1];ca=obj('ca',cajon(uc,[-.1,.12,.34,.56,.78,.93,1],[0,.05,.18,.34,.5,.66,.82,.95,1] if alta else [0,.1,.34,.66,.92,1],fcabina,False,filoc),'pintado',col)
     for o in(cu,ca):
         if lv:m=o.modifiers.new('s','SUBSURF');m.levels=m.render_levels=lv
         aplicar(o);o.data.shade_smooth()
@@ -183,7 +189,7 @@ def hacer(col,alta):
             bm=bmesh.new();f=[]
             for i in range(n+1):
                 a=math.radians(-9+198*i/n);fi=[]
-                for r,o in((r0,-.12),(r0,.026),(r0+.022,.03),(r0+.075,.0),(r0+.085,-.03)):
+                for r,o in((r0,-.12),(r0,.03),(r0+.02,.034),(r0+.06,.026),(r0+.075,-.02)):
                     z,y=e+r*math.cos(a),R+r*math.sin(a);y=max(y,.17);h=M0.rayo((1.6,min(y,.9),z),DL);x=(h[0].x if h[0] else .9)
                     fi.append(bm.verts.new(B((s*(x+o),y,z))))
                 f.append(fi)
@@ -191,29 +197,31 @@ def hacer(col,alta):
                 for j in range(4):bm.faces.new((f[i][j],f[i+1][j],f[i+1][j+1],f[i][j+1]) if s<0 else (f[i][j+1],f[i+1][j+1],f[i+1][j],f[i][j]))
             une(pin,bm)
     # vidrios
-    par=lambda a,b:(a,.84+b*.495+.8,ip(b,(0,1.0),(.5,.6),(.85,.26),(1,.1))+.8);PD=(0,-1,-1)
-    lun=lambda a,b:(a,.84+b*.495+.8,ip(b,(0,-1.86),(.4,-1.42),(.8,-.94),(1,-.66))-.6);LD=(0,-.8,.6)
+    par=lambda a,b:(a,.84+b*.51+.8,ip(b,*ZD)+.8);PD=(0,-1,-1)
+    lun=lambda a,b:(a,.84+b*.51+.8,ip(b,*ZA)-.6);LD=(0,-.8,.6)
     def lat(pts,w=None):return calco(MC,pts,P,lado,DL,VO,2 if alta else 1,True)
-    ven=[(.6,.93),(.32,1.09),(.0,1.235),(-.24,1.268),(-.29,.95)];lu2=[(-.35,.955),(-.3,1.27),(-.62,1.24),(-.98,1.11),(-1.2,.995)]
+    ven=[(.68,.965),(.5,1.09),(.23,1.27),(-.25,1.285),(-.29,.975)];lu2=[(-.35,.98),(-.31,1.285),(-.88,1.27),(-1.1,1.12),(-1.27,.995)]
     une(vid,lat(ven));une(vid,lat(lu2))
-    une(vid,calco(MC,[(-.73,.16),(.73,.16),(.545,.93),(-.545,.93)],P/(1 if alta else 1.6),par,PD,VO,2 if alta else 1))
-    une(vid,calco(MC,[(-.56,.3),(.56,.3),(.47,.93),(-.47,.93)],P/(1 if alta else 1.6),lun,LD,VO,2 if alta else 1))
+    une(vid,calco(MC,[(-.745,.2),(.745,.2),(.615,.92),(-.615,.92)],P/(1 if alta else 1.6),par,PD,VO,2 if alta else 1))
+    une(vid,calco(MC,[(-.64,.32),(.64,.32),(.56,.92),(-.56,.92)],P/(1 if alta else 1.6),lun,LD,VO,2 if alta else 1))
     # frente
     for y in((.25,.3,.35) if alta else(.3,)):bloque(neg,0,y,2.2,1.14-(y-.25)*1.6,.012,.03,0,0,lambda x,yy,z:(x,yy,z-.13*abs(x)**2))
     une(sec,calco(M0,tira([(-.66,.3),(-.52,.435),(.52,.435),(.66,.3)],.016),P/2,fre,AT,.007))
-    une(neg,calco(M0,[(.3,.515),(.52,.5),(.86,.565),(.845,.66),(.5,.6),(.32,.565)],P/2,fre,AT,.005,1 if alta else 0,True))
-    une(neg,calco(M0,[(-.29,.52),(.29,.52),(.27,.55),(-.27,.55)],P,fre,AT,.005))
-    une(far,calco(M0,tira([(.34,.55),(.5,.582),(.82,.638)],.014),P/2,fre,AT,.011,0,True))
-    for cx,cy in((.6,.55),(.72,.573)):une(far,calco(M0,[(cx+.026*math.cos(i*math.tau/10),cy+.021*math.sin(i*math.tau/10)) for i in range(10)],.2,fre,AT,.012,0,True))
+    une(neg,calco(M0,[(.36,.575),(.84,.575),(.86,.7),(.4,.7)],P/2,fre,AT,.005,1 if alta else 0,True))
+    une(neg,calco(M0,[(-.33,.575),(.33,.575),(.36,.62),(-.36,.62)],P,fre,AT,.005))
+    une(far,calco(M0,tira([(.41,.685),(.83,.685)],.014),P/2,fre,AT,.011,0,True))
+    for cx,cy in((.56,.625),(.72,.625)):une(far,calco(M0,[(cx+.026*math.cos(i*math.tau/10),cy+.021*math.sin(i*math.tau/10)) for i in range(10)],.2,fre,AT,.012,0,True))
     # capó, guardabarros, costado
     une(neg,calco(M0,[(.2,1.32),(.46,1.24),(.5,1.42),(.22,1.55)],P/1.5,arr,AB,.004,1,True))
     if alta:
         for q in(1.36,1.43):une(pin,calco(M0,[(.2,q),(.5,q-.09),(.5,q-.065),(.2,q+.025)],P,arr,AB,.014,0,True))
         for q in range(3):une(neg,calco(M0,[(.72,1.24+q*.075),(.84,1.22+q*.075),(.84,1.255+q*.075),(.72,1.275+q*.075)],P,arr,AB,.004,0,True))
-        for l in([(.74,.86),(.77,.6),(.7,.27),(-.48,.27),(-.62,.5),(-.5,.7),(-.42,.89)],):une(neg,calco(M0,tira(l,.007),P/2,lado,DL,.002,0,True))
-        une(neg,calco(M0,tira([(.6,1.0),(.6,1.6),(.56,2.05),(.4,2.13),(0,2.16)],.007),P/2,arr,AB,.002,0,True))
+        for l in([(.74,.89),(.76,.6),(.72,.27),(-.52,.27),(-.6,.5),(-.52,.7),(-.45,.91)],):une(neg,calco(M0,tira(l,.007),P/2,lado,DL,.002,0,True))
+        for l in([(.88,.5),(-.86,.5)],[(1.79,.52),(2.24,.52)],[(-1.8,.68),(-2.24,.68)]):une(neg,calco(M0,tira(l,.012),P/2,lado,DL,.003,0,True)) # moldura y paragolpes
+        une(neg,calco(M0,tira([(-.84,.52),(.84,.52)],.01),P/2,fre,AT,.003));une(neg,calco(M0,tira([(-.84,.68),(.84,.68)],.01),P/2,tra,AD,.003))
+        une(neg,calco(M0,tira([(.66,1.05),(.66,1.6),(.64,2.17),(0,2.2)],.007),P/2,arr,AB,.002,0,True))
         une(neg,calco(M0,tira([(.62,-1.93),(.62,-2.2)],.007),P/2,arr,AB,.002,0,True))
-        une(neg,calco(M0,[(-.32,.775),(-.17,.785),(-.17,.808),(-.32,.8)],P,lado,DL,.009,0,True))
+        une(neg,calco(M0,[(-.37,.8),(-.21,.805),(-.21,.83),(-.37,.825)],P,lado,DL,.009,0,True))
     une(neg,calco(M0,[(.83,.33),(.9,.6),(.82,.58),(.76,.36)],P/2,lado,DL,.014,1,True))
     une(neg,calco(M0,[(-.5,.4),(-.78,.34),(-.8,.6),(-.72,.61)],P/2,lado,DL,.014,1,True))
     # cola
@@ -222,7 +230,7 @@ def hacer(col,alta):
     une(sto,calco(M0,[(.5,.735),(.72,.74),(.74,.76),(.5,.755)],P,tra,AD,.012,0,True))
     # piezas sueltas
     pl=lambda k:(lambda x,y,z:(x,y,z-k*abs(x)**2.6))
-    for a,b in((-.95,-.6),(-.6,-.2),(-.2,.2),(.2,.6),(.6,.95)):bloque(neg,(a+b)/2,.135,2.2,b-a,.028,.44,0,0,pl(.42))
+    for a,b in((-.95,-.6),(-.6,-.2),(-.2,.2),(.2,.6),(.6,.95)):bloque(neg,(a+b)/2,.135,2.2,b-a,.028,.44,0,0,pl(.24))
     for s in(-1,1):
         bloque(neg,s*.89,.16,0,.1,.07,1.78);bloque(pin,s*.905,.2,0,.05,.03,1.74)
         prisma(neg,[(1.78,.13),(2.16,.13),(2.1,.25),(1.8,.29)],s*.93,.012)
@@ -231,14 +239,14 @@ def hacer(col,alta):
         prisma(al,[(-1.74,.94),(-1.98,.96),(-2.1,1.34),(-1.98,1.365)],s*.44,.018)
         prisma(al,[(-1.9,1.27),(-2.32,1.24),(-2.36,1.44),(-2.0,1.42)],s*.9,.014)
         # espejos
-        bloque(neg,s*.83,.95,.56,.14,.02,.05);bloque(pin,s*.93,1.0,.57,.17,.1,.11,0,.03);bloque(vid,s*.93,1.0,.512,.13,.07,.01,0,0)
+        bloque(neg,s*.85,.975,.6,.14,.02,.05);bloque(pin,s*.95,1.02,.61,.17,.1,.11,0,.02);bloque(vid,s*.95,1.02,.552,.13,.07,.01,0,0)
         tubo(neg,s*.1,.42,-2.36,.062,.16);tubo(sec,s*.1,.42,-2.37,.068,.1)
     for x in(-.5,-.3,-.1,.1,.3,.5):prisma(neg,[(-1.95,.16),(-2.36,.24),(-2.33,.36),(-1.95,.3)],x,.012)
     ala=[(-1.94,1.335),(-1.97,1.36),(-2.06,1.375),(-2.2,1.39),(-2.33,1.425),(-2.2,1.37),(-2.06,1.345)];prisma(al,ala,0,1.8)
     bloque(neg,0,.17,0,1.62,.06,4.0,0,0);bloque(neg,0,.42,0,1.1,.5,3.7,0,0)
     # toma en el techo y antena
     bm=calco(MC,[(-.15,-.02),(.15,-.02),(.13,.02),(-.13,.02)],P,arr,AB,.01);bm.free()
-    prisma(pin,[(.08,1.33),(.07,1.415),(-.0,1.42),(-.38,1.375),(-.4,1.34)],0,.3);bloque(neg,0,1.385,.075,.25,.04,.02,0,0)
+    prisma(pin,[(.12,1.35),(.11,1.44),(.04,1.445),(-.38,1.4),(-.4,1.36)],0,.3);bloque(neg,0,1.41,.115,.25,.04,.02,0,0)
     if alta:bloque(neg,.25,1.44,-.5,.008,.16,.008,-.3,0)
     # ── armado ──
     o=obj('t',pin,'pintado',col);filos(o)

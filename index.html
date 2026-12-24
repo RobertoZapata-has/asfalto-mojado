@@ -296,7 +296,7 @@ function crearAuto(base,sec,tipo,num){
   const g=new THREE.Group(),dentro=new THREE.Group(),mp=new THREE.MeshStandardMaterial({map:librea(base,sec,tipo,num),roughness:.22,metalness:.42,envMap:AMB,envMapIntensity:1.35,side:THREE.DoubleSide}),ms=new THREE.MeshBasicMaterial({color:0x8a0b08});
   const cuerpo=new THREE.Group(),me=new THREE.MeshStandardMaterial({color:sec,roughness:.3,metalness:.55,envMap:AMB}),ala=tipo!=='poli'&&num!=='88'&&num!=='45';
   const nivel=l=>{const q=new THREE.Group();for(const[n,m]of[['pintado',mp],['negro',matNegro],['vidrio',matVid],['faros',matFaro],['stops',ms],['sec',me],['ala',matNegro]])if(n!=='ala'||ala)q.add(new THREE.Mesh(G[n+l],m));cuerpo.add(q);return q},det=nivel('_a'),liv=nivel('_b');liv.visible=false;
-  const barra=[];if(tipo==='poli')for(const x of[-1,1]){const m=new THREE.Mesh(new THREE.BoxGeometry(.52,.13,.24),new THREE.MeshBasicMaterial({color:x<0?0xff1a10:0x1a50ff}));m.position.set(x*.28,1.46,-.2);cuerpo.add(m);barra.push(m.material)}
+  const barra=[];if(tipo==='poli')for(const x of[-1,1]){const m=new THREE.Mesh(new THREE.BoxGeometry(.52,.13,.24),new THREE.MeshBasicMaterial({color:x<0?0xff1a10:0x1a50ff}));m.position.set(x*.28,1.49,-.2);cuerpo.add(m);barra.push(m.material)}
   dentro.add(cuerpo);const ruedas=[];for(const x of[-1,1])for(const z of[1,-1]){const e=new THREE.Group(),r=new THREE.Mesh(G.rueda_a,matRueda);e.position.set(x*.83,.34,z*EJE);if(x<0)r.scale.x=-1;e.add(r);dentro.add(e);ruedas.push({e,r,del:z>0})}
   const ref=dentro.clone();ref.scale.y=-1;ref.children[0].children[0].visible=false;ref.children[0].children[1].visible=true;for(const w of ref.children.slice(1))w.children[0].geometry=G.rueda_b;ref.traverse(o=>o.layers.set(1));
   const som=new THREE.Mesh(new THREE.PlaneGeometry(3.5,6.6).rotateX(-PI/2),matSombra);som.position.y=.045;som.renderOrder=2;g.add(dentro,ref,som);esc.add(g);
@@ -316,9 +316,9 @@ const part=Array.from({length:340},()=>({t:0}));let pi=0;
 const chispa=(x,y,z,vx,vy,vz,t,r,g,b,tam,gr)=>{const p=part[pi++%340];Object.assign(p,{x,y,z,vx,vy,vz,t,T:t,r,g,b,tam,gr})};
 function brillos(dt,tt){const A=glow.geometry.attributes;let k=0;const pon=(x,y,z,r,g,b,s)=>{if(k>=MAXP)return;A.position.setXYZ(k,x,y,z);A.col.setXYZ(k,r,g,b);A.tam.setX(k++,s)};
   for(const a of[yo,...RIV,...POL]){if(!a.on)continue;const sx=Math.sin(a.h),cz=Math.cos(a.h),e=(lx,y,lz,...c)=>pon(a.x+cz*lx+sx*lz,y,a.z-sx*lx+cz*lz,...c);
-    const f=a.frena?1.5:.6;e(.58,.79,-2.36,f,.05,.03,.75);e(-.58,.79,-2.36,f,.05,.03,.75);e(.65,.56,2.3,.8,.78,.62,1);e(-.65,.56,2.3,.8,.78,.62,1);
+    const f=a.frena?1.5:.6;e(.58,.79,-2.36,f,.05,.03,.75);e(-.58,.79,-2.36,f,.05,.03,.75);e(.64,.625,2.34,.8,.78,.62,1);e(-.64,.625,2.34,.8,.78,.62,1);
     if(a.nitro){for(const x of[-.1,.1])e(x,.42,-2.55-Math.random()*.4,.25,.75,1.5,1.1)}
-    if(a.barra.length){const fl=Math.floor(tt*9)%4<2;a.barra[0].color.setRGB(fl?4:.25,fl?.1:.02,.02);a.barra[1].color.setRGB(.02,fl?.03:.3,fl?.25:4);e(fl?-.28:.28,1.54,-.2,fl?2.2:.1,.12,fl?.1:2.6,3.8)}}
+    if(a.barra.length){const fl=Math.floor(tt*9)%4<2;a.barra[0].color.setRGB(fl?4:.25,fl?.1:.02,.02);a.barra[1].color.setRGB(.02,fl?.03:.3,fl?.25:4);e(fl?-.28:.28,1.57,-.2,fl?2.2:.1,.12,fl?.1:2.6,3.8)}}
   for(const p of part)if(p.t>0){p.t-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.vy-=p.gr*dt;if(p.y<.03){p.y=.03;p.vy*=-.3}const a=Math.max(0,p.t/p.T);pon(p.x,p.y,p.z,p.r*a,p.g*a,p.b*a,p.tam*(p.gr<5?2-a:1))}
   glow.geometry.setDrawRange(0,k);A.position.needsUpdate=A.col.needsUpdate=A.tam.needsUpdate=true}
 // lluvia
