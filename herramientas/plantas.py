@@ -84,8 +84,24 @@ def suelo(f,pasto,piedras,cs,cp):
         nm=pasto//26;cx=rg.uniform(0,W,(nm,2));i=np.repeat(np.arange(nm),26);n=len(i);b=np.c_[cx[i]+rg.normal(0,.05,(n,2)),np.zeros(n)];d=u(np.c_[rg.normal(0,1,(n,2)),rg.uniform(.4,1.5,n)]);l=rg.uniform(.06,.2,n);no=u(np.cross(d,rg.normal(0,1,(n,3))));q=rg.uniform(0,1,n)[:,None];c=np.array([.10,.16,.03])*(1-q)+np.array([.38,.33,.12])*q
         rep(hojas(b+d*l[:,None]*.5,no,d,l,.012*np.ones(n)),c,g)
     toma(S,f,1024,1024,W,W/2,W/2,W,32,True)
-que=sys.argv[1:] or ['alamo','pino','parra','suelo']
+que=sys.argv[1:] or ['alamo','pino','parra','suelo','monte']
 if 'alamo' in que:[alamo(k) for k in range(3)]
 if 'pino' in que:[pino(k) for k in range(3)]
 if 'parra' in que:parra()
 if 'suelo' in que:suelo('pl_tierra.png',900,700,[.26,.165,.10],[.32,.25,.19]);suelo('pl_pasto.png',26000,160,[.20,.14,.085],[.34,.28,.22])
+# ── monte de Lavalle: jarilla, algarrobo y coirón
+def jarilla(k):
+    S=limpia();hj=mat('h',.3);tr=mat('t');nb=46;a=rg.uniform(0,6.28,nb);l=rg.uniform(.9,1.75,nb);in_=rg.uniform(.15,.95,nb);p1=np.c_[np.cos(a)*in_*l,np.sin(a)*in_*l,l*np.sqrt(np.clip(1.15-in_**2*.75,.1,1))];b0=np.c_[rg.normal(0,.05,(nb,2)),np.zeros(nb)];ramas(b0,p1,.018*np.ones(nb),.005*np.ones(nb),np.tile([.20,.14,.09],(nb,1)),tr)
+    n=9000;i=rg.integers(0,nb,n);t=rg.beta(2.4,1.1,n);p=b0[i]+(p1-b0)[i]*t[:,None]+rg.normal(0,.085,(n,3));q=rg.uniform(0,1,n)[:,None];c=np.array([.12,.15,.04])*(1-q)+np.array([.30,.30,.10])*q;fl=rg.uniform(0,1,n)<.035;c[fl]=[.75,.55,.05]
+    caras(hojas(p,u(rg.normal(0,1,(n,3))+np.array([0,0,.4])),rg.normal(0,1,(n,3)),rg.uniform(.04,.085,n),rg.uniform(.02,.04,n)),c,hj);toma(S,f'pl_jarilla{k}.png',512,512,4,0,1.97,4)
+def algarrobo(k):
+    S=limpia();hj=mat('h',.35);tr=mat('t');seg=[];pu=[]
+    def cre(p,d,l,r,n):
+        q=p+d*l;seg.append((p,q,r,r*.72))
+        if n==0:pu.append((p,q));return
+        for _ in range(3 if n>2 else 2+(rg.random()<.6)):
+            e=u((d+rg.normal(0,.62,3)*np.array([1,1,.55])+np.array([0,0,.05])));cre(q,e,l*rg.uniform(.62,.88),r*.66,n-1)
+    cre(np.zeros(3),u(np.array([.18*(k-1),.05,1.])),1.25,.24,5);A=np.array([s[0] for s in seg]);B=np.array([s[1] for s in seg]);ramas(A,B,np.array([s[2] for s in seg]),np.array([s[3] for s in seg]),np.tile([.16,.115,.08],(len(seg),1)),tr)
+    m=len(pu);n=30000;i=rg.integers(0,m,n);a=np.array([x[0] for x in pu]);b=np.array([x[1] for x in pu]);t=rg.uniform(.1,1.25,n);p=a[i]+(b-a)[i]*t[:,None]+rg.normal(0,.15,(n,3));p[:,2]-=np.abs(rg.normal(0,.12,n));q=rg.uniform(0,1,n)[:,None];c=np.array([.07,.12,.03])*(1-q)+np.array([.21,.26,.08])*q
+    caras(hojas(p,u(rg.normal(0,.8,(n,3))+np.array([0,0,.6])),rg.normal(0,1,(n,3)),rg.uniform(.07,.17,n),rg.uniform(.025,.05,n)),c,hj);toma(S,f'pl_algarrobo{k}.png',768,768,7.6,0,3.72,7.6)
+if 'monte' in sys.argv:[jarilla(k) for k in range(3)];[algarrobo(k) for k in range(3)]

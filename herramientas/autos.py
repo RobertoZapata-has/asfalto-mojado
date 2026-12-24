@@ -420,6 +420,30 @@ AUTOS=[auto('cupe',d_cupe),
   ancho=((-2.3,.93),(-1.4,.95),(-.6,.92),(.2,.89),(1,.9),(1.5,.92),(2.3,.9)),perfil=((0,.965),(.12,.99),(.35,.975),(.5,.96),(.66,1.01),(.82,.985),(1,.9)),bultos=((1.33,.52,.05),(-1.33,.62,.07)),lomos=((1.33,.05),(-1.33,.03)),
   ZD=((0,1.5),(.5,.95),(.85,.5),(1,.28)),ZA=((0,-2.1),(.4,-1.55),(.8,-.92),(1,-.5)),envuelve=(.32,.1),ac=((0,.8),(.3,.76),(.7,.65),(1,.53)),acz=((-2.1,.6),(-1.2,.78),(-.4,1),(.5,1),(1.4,.9)),techo=((-.5,1.1),(-.1,1.13),(.28,1.11)),
   ventanas=([(.72,.8),(.4,.93),(.08,1.055),(-.26,1.06),(-.42,.84)],),parab=[(-.72,.26),(.72,.26),(.5,.93),(-.5,.93)],luneta=[(-.36,.62),(.36,.62),(.34,.92),(-.34,.92)],lunp=(1,.6),espejo=(.96,.86,.62))]
+def patona(col,alta,sf): # rueda todoterreno para la arena
+    bm=bmesh.new();L=bm.loops.layers.float_color.new('Col')
+    def torno(pf,n,c):
+        a=[[bm.verts.new((x,r*math.cos(i*math.tau/n),r*math.sin(i*math.tau/n))) for i in range(n)] for x,r in pf]
+        for j in range(len(pf)-1):
+            for i in range(n):
+                f=bm.faces.new((a[j][i],a[j][(i+1)%n],a[j+1][(i+1)%n],a[j+1][i]))
+                for l in f.loops:l[L]=(*c,1)
+    n=32 if alta else 16;go=(.014,.013,.012);ac=(.40,.41,.42);os=(.02,.02,.022)
+    torno([(-.17,.20),(-.185,.27),(-.165,.312),(-.10,.322),(.10,.322),(.165,.312),(.185,.27),(.165,.195)],n,go);torno([(.165,.195),(.172,.185),(.13,.168),(-.02,.155)],n,ac);torno([(.06,.158),(.075,.10),(.10,.075),(.10,.0001)],n//2,ac);torno([(.10,.045),(.135,.04),(.135,.0001)],10,os);torno([(-.12,.2),(-.12,.0001)],n//2,os)
+    if alta:
+        for k in range(8):
+            a=k*math.tau/8;c=V((.07,.115*math.cos(a),.115*math.sin(a)))
+            q=[bm.verts.new(c+V((.016,.024*math.cos(b),.024*math.sin(b)))) for b in [j*math.tau/8 for j in range(8)]];f=bm.faces.new(q)
+            for l in f.loops:l[L]=(*os,1)
+    m=22 if alta else 12
+    for k in range(m):
+        for fx,da,x0,x1 in((-1,0,.02,.125),(1,.5,.02,.125),(-1,.5,.135,.19),(1,0,.135,.19)):
+            a0=(k+da)*math.tau/m;an=.30*math.tau/m;ri,re=(.315,.345) if x1<.15 else (.285,.332);sk=.10*fx
+            v=[bm.verts.new((fx*x,r*math.cos(a0+s*an+sk*(x-x0)*8*.12),r*math.sin(a0+s*an+sk*(x-x0)*8*.12))) for r in(ri,re) for s,x in((-1,x0),(1,x0),(1,x1),(-1,x1))]
+            for c in((4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)):
+                f=bm.faces.new([v[i] for i in c])
+                for l in f.loops:l[L]=(*go,1)
+    bmesh.ops.recalc_face_normals(bm,faces=bm.faces);o=obj('patona'+sf,bm,'rueda',col);filos(o,32);return o
 def exportar(obs,ruta):
     bpy.ops.object.select_all(action='DESELECT')
     for o in obs:o.select_set(True)
@@ -431,5 +455,5 @@ def todo(solo=None):
         for al,n in((True,'a'),(False,'b')):
             k=bpy.data.collections.new(c['id']+'_'+n);bpy.context.scene.collection.children.link(k);r[c['id'],n]=hacer(k,al,c)
             print('AUTO',c['id'],n,sum(sum(len(p.vertices)-2 for p in o.data.polygons) for o in r[c['id'],n]))
-    k=bpy.data.collections.new('rueda');bpy.context.scene.collection.children.link(k);r['rueda']=[rueda(k,True,'_a'),rueda(k,False,'_b')]
+    k=bpy.data.collections.new('rueda');bpy.context.scene.collection.children.link(k);r['rueda']=[rueda(k,True,'_a'),rueda(k,False,'_b'),patona(k,True,'_a'),patona(k,False,'_b')]
     return r

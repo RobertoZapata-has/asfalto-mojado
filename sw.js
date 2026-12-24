@@ -1,9 +1,9 @@
 // Guarda el juego en el celu para que abra sin conexión. Subir el número al publicar cambios.
-const V='asfalto-10';
-const BASE=['./','index.html','manifest.webmanifest','icono-192.png','icono-512.png','mod/autos.bin','vendor/three.module.min.js',
+const V='asfalto-11';
+const BASE=['./','index.html','manifest.webmanifest','icono-192.png','icono-512.png','mod/autos.bin','mod/taller.bin','vendor/three.module.min.js',
  ...['EffectComposer','RenderPass','UnrealBloomPass','OutputPass','Pass','ShaderPass','MaskPass'].map(f=>`vendor/jsm/postprocessing/${f}.js`),
- ...['asfalto','ruta','asfalto-n','vereda','muro','ladrillo','fachada','neones','carteles','cielo','locales','portada','tierra','pasto','nieve','roca',...['centro','industria','vinas','cornisa'].flatMap(k=>['noche','tarde','dia'].map(m=>`v_${k}_${m}`))].map(f=>`tex/${f}.jpg`),
- ...['alamos','pinos','parra'].map(f=>`tex/${f}.webp`),
+ ...['asfalto','ruta','asfalto-n','vereda','muro','ladrillo','fachada','neones','carteles','cielo','locales','portada','tierra','pasto','nieve','roca','arena',...['centro','industria','vinas','cornisa','dunas'].flatMap(k=>['noche','tarde','dia'].map(m=>`v_${k}_${m}`))].map(f=>`tex/${f}.jpg`),
+ ...['alamos','pinos','parra','jarillas','algarrobos','taller_a','taller_b'].map(f=>`tex/${f}.webp`),
  ...['menu','carrera','fuga','efectos'].map(f=>`son/${f}.mp3`),
  ...['CopyShader','LuminosityHighPassShader','OutputShader'].map(f=>`vendor/jsm/shaders/${f}.js`)];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(BASE)).then(()=>self.skipWaiting())));

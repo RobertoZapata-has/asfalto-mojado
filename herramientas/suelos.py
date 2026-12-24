@@ -18,3 +18,7 @@ gr=np.clip((D1-D0)/9,0,1);alt=rg.random(n)[idv];ti=rg.normal(0,1,(n,2))[idv];dx=
 h=suave(alt*9+(ti[...,0]*dx+ti[...,1]*dy)*.09+gr*7+ru(1.5,4,200)*3.2+np.abs(ru(1.2,8,260))*2.2+ru(.7,60,400)*.7,1.0)
 l=luz(h,.55,.7);c1,c2,c3=np.array([.42,.44,.47]),np.array([.36,.41,.48]),np.array([.49,.50,.51]);t=np.clip(ru(1.5,1,30)*.25+alt*.7,0,1)[...,None];col=np.where(t<.45,c1*(1-t/.45)+c2*t/.45,c2*(1-(t-.45)/.6)+c3*(t-.45)/.6)
 im=col*(l*1.05)[...,None]*(.42+.58*gr)[...,None]*(1+.06*ru(.4,30,400))[...,None];cv2.imwrite('pl_roca.png',(np.clip(im*1.15,0,1)*255).astype(np.uint8))
+# arena con ondas de viento
+fx=np.arange(N)/N*2*np.pi;war=ru(2.2,1,7)*2.1+ru(1.8,5,30)*.35;fase=np.add.outer(fx*17,fx*5)+war;rip=(np.sin(fase)+.28*np.sin(2*fase+.9))*(.55+.45*np.clip(ru(2,1,5)*.6+.5,0,1))
+h=rip*1.5+ru(1.8,2,40)*1.5+ru(.5,80,450)*.16;l=luz(h,.42,.62);v=l+.045*ru(0,150,512);im=np.clip(v,0,2)[...,None]*np.array([.62,.76,.90]);im*=(1+.06*ru(1.6,1,12))[...,None];gr=rg.random((N,N));im[gr>.9975]*=.55;im[gr<.0012]*=1.25;im=im/np.percentile(im,99.6)
+cv2.imwrite('pl_arena.png',(np.clip(im,0,1)*255).astype(np.uint8))

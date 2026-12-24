@@ -26,9 +26,12 @@ El auto acelera solo.
 
 ## Autos y pistas
 
-Cinco autos originales modelados en Blender (Tupungato, Viento Blanco, Chango, Puestero y Filo) y cuatro pistas (Centro, Zona industrial, Ruta del vino y Alta montaña), cada una de noche, al atardecer o de día.
+Cinco autos originales modelados en Blender (Tupungato, Viento Blanco, Chango, Puestero y Filo) y cinco pistas (Centro, Zona industrial, Ruta del vino, Alta montaña y Médanos), cada una de noche, al atardecer o de día.
 
 - `herramientas/autos.py` arma los autos, `herramientas/autos.glb` es el resultado y `herramientas/paquete.py` lo achica para el juego (`mod/autos.bin`).
 - El manejo de cada auto está en `AUTOS` el trazado de cada pista en `PISTAS` y la luz de cada horario en `MOMENTOS`, al principio de `index.html`.
 - `NIVELES` tiene la dificultad de los rivales. Los árboles, la parra y los suelos salen de `herramientas/plantas.py`, `suelos.py` y `laminas.py`.
 - Teclas: flechas para manejar, Espacio derrape, Shift nitro, C cámara, P pausa.
+- La historia está en `CAPS` (capítulos, diálogos y objetivos), `PROLOGO` y `PRONTO`. El garaje sale de `herramientas/garaje.py`.
+
+Límites departamentales: [mgaitan/departamentos_argentina](https://github.com/mgaitan/departamentos_argentina), con datos del Instituto Geográfico Nacional.

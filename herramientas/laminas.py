@@ -11,5 +11,6 @@ def llena(i,osc=0): # estira el color de las hojas hacia lo transparente para qu
 def tira(n,s,q):
     x=np.hstack([llena(cv2.imread(f'pl_{n}{k}.png',-1),n=='alamo') for k in range(3)]);cv2.imwrite(T+s+'.webp',x,[cv2.IMWRITE_WEBP_QUALITY,q])
 tira('alamo','alamos',82);tira('pino','pinos',82)
+tira('jarilla','jarillas',80);tira('algarrobo','algarrobos',80)
 cv2.imwrite(T+'parra.webp',llena(cv2.imread('pl_parra.png',-1)),[cv2.IMWRITE_WEBP_QUALITY,82])
-for n in('tierra','pasto','nieve','roca'):cv2.imwrite(T+n+'.jpg',cv2.resize(cv2.imread(f'pl_{n}.png')[...,:3],(768,768),interpolation=cv2.INTER_AREA),[1,80])
+for n in('tierra','pasto','nieve','roca','arena'):cv2.imwrite(T+n+'.jpg',cv2.resize(cv2.imread(f'pl_{n}.png')[...,:3],(768,768),interpolation=cv2.INTER_AREA),[1,80])
