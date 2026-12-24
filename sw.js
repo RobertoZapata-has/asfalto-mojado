@@ -1,16 +1,16 @@
 // Guarda el juego en el celu para que abra sin conexión. Subir el número al publicar cambios.
-const V='asfalto-14';
-const BASE=['./','index.html','manifest.webmanifest','icono-192.png','icono-512.png','mod/autos.bin','mod/taller.bin','vendor/three.module.min.js',
+const V='asfalto-15';
+const BASE=['./','index.html','manifest.webmanifest','icono-192.png','icono-512.png','mod/autos.bin?v=15','mod/taller.bin?v=15','vendor/three.module.min.js',
  ...['EffectComposer','RenderPass','UnrealBloomPass','OutputPass','Pass','ShaderPass','MaskPass'].map(f=>`vendor/jsm/postprocessing/${f}.js`),
  ...['asfalto','ruta','asfalto-n','vereda','muro','ladrillo','fachada','neones','carteles','cielo','locales','portada','tierra','pasto','nieve','roca','arena',...['centro','industria','vinas','cornisa','dunas'].flatMap(k=>['noche','tarde','dia'].map(m=>`v_${k}_${m}`))].map(f=>`tex/${f}.jpg`),
  ...['alamos','pinos','parra','jarillas','algarrobos','taller_a','taller_b',...['taller','nene','turco','pipa','negra','tano','mono','quiroga','zurdo'].map(k=>'p_'+k)].map(f=>`tex/${f}.webp`),
  ...['menu','carrera','fuga','efectos'].map(f=>`son/${f}.mp3`),
  ...['CopyShader','LuminosityHighPassShader','OutputShader'].map(f=>`vendor/jsm/shaders/${f}.js`)];
-self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(BASE)).then(()=>self.skipWaiting())));
+self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(BASE.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('asfalto-')&&k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET')return;
   const guardar=r=>{if(r.ok){const k=r.clone();e.waitUntil(caches.open(V).then(c=>c.put(e.request,k)))}return r};
   if(e.request.mode==='navigate')e.respondWith(fetch(e.request).then(guardar).catch(()=>caches.match('index.html'))); // primero la versión nueva
-  else e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(guardar)));
+  else e.respondWith(caches.open(V).then(c=>c.match(e.request)).then(r=>r||fetch(e.request).then(guardar)));
 });
