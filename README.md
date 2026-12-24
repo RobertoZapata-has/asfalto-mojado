@@ -11,7 +11,7 @@ Modos: circuito, eliminación, sprint, derrape y fuga.
 | Doblar | Flechas en pantalla | ← → o A D |
 | Derrape | DERRAPE | Espacio |
 | Nitro | NITRO | Shift |
-| Freno | FRENO | ↓ o S |
+| Freno y marcha atrás | FRENO (parado, pasa a ser R) | ↓ o S |
 | Pausa | II | Esc o P |
 
 El auto acelera solo.
@@ -22,3 +22,4 @@ El auto acelera solo.
 - `sw.js` y `manifest.webmanifest`: permiten instalarlo y jugar sin conexión. Al publicar cambios, subí el número de `V` en `sw.js`.
 - `vendor/`: [three.js](https://threejs.org) 0.170.0, licencia MIT.
 - `tex/`: imágenes. Vidrieras, neones, publicidades, fachada y cordillera hechas con Gemini; asfalto, vereda y ladrillo de [ambientCG](https://ambientcg.com) (Road007, Concrete047A, Concrete049, Bricks105), licencia CC0.
+- `son/`: música y efectos originales, sintetizados para el juego. Los tres temas y `efectos.mp3` se cargan al empezar a jugar.
