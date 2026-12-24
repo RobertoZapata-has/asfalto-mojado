@@ -199,7 +199,7 @@ def hacer(col,alta,c):
     d2=P/(1 if alta else 1.6)
     une(vid,calco(MC,list(C.parab),d2,*PL['par'],VO,2 if alta else 1))
     if C.luneta:une(vid,calco(MC,list(C.luneta),d2,*PL['lun'],VO,2 if alta else 1))
-    C.detalle(NS(K=K,lin=lin,foco=foco,cu=cu,alta=alta,P=P,**D))
+    C.detalle(NS(K=K,lin=lin,foco=foco,cu=cu,ca=ca,M0=M0,MC=MC,alta=alta,P=P,**D))
     # espejos y piso
     ex,ey,ez=C.espejo
     for s in(-1,1):
@@ -465,6 +465,144 @@ AUTOS=[auto('cupe',d_cupe),
   ZD=((0,.74),(.5,.46),(.85,.24),(1,.12)),ZA=((0,-2.0),(.4,-1.62),(.8,-1.2),(1,-.94)),envuelve=(.1,.05),ac=((0,.8),(.3,.775),(.7,.705),(1,.63)),acz=((-2.0,.88),(-1.2,.95),(-.5,1),(.4,1),(.8,.96)),techo=((-.94,1.31),(-.45,1.345),(.12,1.32)),
   ventanas=([(.38,.955),(.24,1.08),(.02,1.255),(-.5,1.27),(-.56,.96)],[(-.62,.96),(-.57,1.27),(-.92,1.255),(-1.12,1.15),(-1.0,.965)]),
   parab=[(-.73,.2),(.73,.2),(.61,.92),(-.61,.92)],luneta=[(-.6,.16),(.6,.16),(.54,.92),(-.54,.92)],lunp=(1,.6),espejo=(.95,1.0,.36))]
+
+# ── los autos de los once rivales: se derivan de otro cambiando medidas, y un detalle común los viste ──
+def deriva(id,src,kz=1,dh=0,kh=1,kw=1,cdz=0,kc=None,est=None,ka=None,**k):
+    a=next(q for q in AUTOS if q['id']==src);A=NS({**BASE,**a});kc=kc or kz;n=NS(A);Y0=A.y0
+    kr=(ka-cdz)/A.ZA[0][1] if ka else kc;q=lambda z:z*(kc if z>0 else kr)+cdz
+    Z=lambda l,dy=0,kk=1:tuple((z*kz,y*kk+dy) for z,y in l)
+    n.update(trompa=tuple((v,z*kz) for v,z in A.trompa),cola=tuple((v,z*kz) for v,z in A.cola),piso=Z(A.piso,dh),hombro=Z(A.hombro,dh),centro=Z(A.centro,dh),ancho=Z(A.ancho,0,kw),
+      bultos=tuple((e*kz,s_*kz,b) for e,s_,b in A.bultos),lomos=tuple((e*kz,h) for e,h in A.lomos),ejes=(A.ejes[0]*kz,A.ejes[1]*kz),largo=A.largo*kz,fondo=A.fondo+dh,boca=A.boca*kz,
+      ZD=tuple((v,q(z)) for v,z in A.ZD),ZA=tuple((v,q(z)) for v,z in A.ZA),acz=tuple((q(z),y) for z,y in A.acz),ac=tuple((v,x*kw) for v,x in A.ac),
+      techo=tuple((q(z),Y0+dh+(y-Y0)*kh) for z,y in A.techo),y0=Y0+dh,y1=Y0+dh+(A.y1-Y0)*kh,ventanas=tuple([(q(z),Y0+dh+(y-Y0)*kh) for z,y in v] for v in A.ventanas),
+      espejo=(A.espejo[0]*kw,Y0+dh+(A.espejo[1]-Y0)*kh,A.espejo[2]*kc+cdz),id=id,detalle=d_gen,est=NS(est or {}))
+    n.update(k);n['id']=id;AUTOS.append(n);return n
+def tubov(p,x,y0,y1,z,r,seg=12):
+    from mathutils import Matrix
+    bm=bmesh.new();bmesh.ops.create_cone(bm,cap_ends=True,segments=seg,radius1=r,radius2=r,depth=y1-y0,matrix=Matrix.Translation(B((x,(y0+y1)/2,z))));une(p,bm);bm.free()
+def d_gen(d):
+    K,lin,e=d.K,d.lin,C.est;H=d.alta
+    zf=lambda y,x=0:(lambda h:-h[0].y if h[0] else C.trompa[2][1])(d.M0.rayo((x,y,4),(0,0,-1)));zt=lambda y,x=0:(lambda h:-h[0].y if h[0] else C.cola[2][1])(d.M0.rayo((x,y,-4),(0,0,1)))
+    top=lambda z,x=0:max([h[0].z for h in(d.M0.rayo((x,4,z),(0,-1,0)),d.MC.rayo((x,4,z),(0,-1,0))) if h[0]] or [1]);cap=lambda z,x=0:(lambda h:h[0].z if h[0] else 1)(d.M0.rayo((x,4,z),(0,-1,0)))
+    C.sup=NS(zf=zf,zt=zt,top=top,cap=cap)
+    NZ,CZ=zf(.6+C.fondo-.17),zt(.6+C.fondo-.17);hl=ip(0,*C.hombro);pf=ip(C.ejes[0]+C.ra+.15,*C.piso)
+    # boca inferior
+    y=pf+.05;hueco(d.cu,[(-.56,y),(.56,y),(.5,y+.15),(-.5,y+.15)],3.4,NZ-.28);rejas(d.neg,(y+.04,y+.09,y+.13),NZ-.09,1.0,.08,H)
+    fy=e.fy;x0,x1=e.gx or (0,.36);g0,g1=e.g or (fy-.08,fy+.08)
+    if e.careta:K('neg','fre',[(-.84,fy-.11),(.84,fy-.11),(.84,fy+.11),(-.84,fy+.11)],.005,1,False,1.5)
+    if e.g is not False:
+        K('neg','fre',[(-x1,g0),(x1,g0),(x1,g1),(-x1,g1)],.006,1,False,1.5)
+        for i in range(1,(e.barras or 4)):
+            q=g0+(g1-g0)*i/(e.barras or 4)
+            if H or i%2:lin(e.bmat or 'sec','fre',[(-x1+.02,q),(x1-.02,q)],.012,.014,False)
+        if e.marco:lin('sec','fre',[(-x1,g0),(x1,g0),(x1,g1),(-x1,g1),(-x1,g0)],.02,.012,False)
+    f=e.faros
+    if f in('red2','red4'):
+        for x,r in(((e.fx or .66),e.fr or .085),((e.fx or .66)-.2,(e.fr or .085)*.72))[:2 if f=='red4' else 1]:
+            d.foco('fre',x,fy,r+.022,'sec' if e.cromo else 'neg',.010);d.foco('fre',x,fy,r)
+    elif f=='rect':
+        a,b=e.rx or (.46,.84);K('neg','fre',[(a,fy-.075),(b,fy-.075),(b,fy+.075),(a,fy+.075)],.008,0,True,2);n=e.rn or 1
+        for i in range(n):
+            u,v=a+(b-a)*i/n+.015,a+(b-a)*(i+1)/n-.015;K('far','fre',[(u,fy-.052),(v,fy-.052),(v,fy+.052),(u,fy+.052)],.013,0,True,2)
+    else:K('neg','fre',[(.38,fy-.07),(.86,fy-.045),(.86,fy+.06),(.38,fy+.01)],.006,0,True,2);lin('far','fre',[(.41,fy-.035),(.62,fy-.012),(.84,fy+.025)],.03,.012)
+    # cola
+    sy=e.sy or fy+.1;t=e.stops
+    if t=='vert':K('sto','tra',[(.7-(.1 if not C.recto else 0),sy-.13),(.83-(.12 if not C.recto else 0),sy-.13),(.83-(.12 if not C.recto else 0),sy+.12),(.7-(.1 if not C.recto else 0),sy+.12)],.012)
+    elif t=='red':
+        for x in(.68,.46):d.foco('tra',x,sy,.082,'neg',.010);d.foco('tra',x,sy,.064,'sto')
+    elif t=='rect':K('neg','tra',[(.36,sy-.075),(.84,sy-.075),(.84,sy+.075),(.36,sy+.075)],.007);[K('sto','tra',[(u,sy-.05),(u+.13,sy-.05),(u+.13,sy+.05),(u,sy+.05)],.012) for u in(.385,.535,.685)]
+    else:K('neg','tra',[(-.82,sy-.06),(.82,sy-.06),(.82,sy+.06),(-.82,sy+.06)],.006,0,False);lin('sto','tra',[(-.79,sy),(.79,sy)],.034,.012,False)
+    K('sec' if e.cromo else 'neg','tra',[(-.24,sy-.24),(.24,sy-.24),(.24,sy-.13),(-.24,sy-.13)],.006,0,False)
+    # paragolpes
+    if e.paragolpes:
+        y=e.py or fy-.17;m=d.sec if e.cromo else d.neg;h=e.paragolpes
+        bloque(m,0,y,zf(y)+.02,1.62,h,.14,0,.02,pl(.12,0) if C.recto else pl(.17,0));bloque(m,0,y+.03,zt(y+.03)-.02,1.62,h,.14,0,.02)
+    else:labio(d.neg,pf-.01,NZ-.1,.22,.92,.3)
+    if not e.alto:zocalo(d.neg,d.pin,ip(0,*C.piso)+.0,(C.ejes[0]-C.ra)*2-.14,ip(0,*C.ancho));difusor(d.neg,CZ+.02,ip(CZ,*C.piso)-.12,(-.36,-.12,.12,.36))
+    else:
+        for s in(-1,1):bloque(d.neg,s*(ip(0,*C.ancho)+.05),ip(0,*C.piso)-.02,0,.16,.05,(C.ejes[0]-C.ra)*2-.16)
+    # costado
+    if H:
+        yb,ya=ip(0,*C.piso)+.12,hl-.03
+        for za,zb in(e.puertas or ((C.ventanas[0][0][0]+.06,C.ventanas[0][-1][0]-.03),)):
+            lin('neg','lado',[(za,ya),(za+.02,(ya+yb)/2),(za-.04,yb),(zb+.06,yb),(zb-.02,(ya+yb)/2),(zb,ya)],.008,.002);K('sec' if e.cromo else 'neg','lado',[(zb+.06,ya-.1),(zb+.22,ya-.1),(zb+.22,ya-.073),(zb+.06,ya-.073)],.009)
+        z=C.ejes[0]+.28;lin('neg','arr',[(.68,C.ZD[0][1]+.05),(.68,z),(.62,NZ-.16),(0,NZ-.13)],.007,.002)
+        if not e.caja and not e.porton:lin('neg','arr',[(.62,C.ZA[0][1]-.05),(.62,CZ+.1)],.007,.002)
+        else:lin('neg','tra',[(.7,sy-.3),(.7,hl)],.009,.003)
+    if e.moldura:
+        for a,b in((C.ejes[0]-C.ra-.09,C.ejes[1]+C.ra+.09),(NZ-.12,C.ejes[0]+C.ra+.09),(C.ejes[1]-C.ra-.09,CZ+.1)):lin(e.moldura,'lado',[(a,e.my or fy-.05),(b,e.my or fy-.05)],e.mh or .035,.01)
+    escapes(d,e.cx or (.5,),ip(CZ,*C.piso)+.02,CZ-.02,.055)
+    if e.toma:
+        z=C.ejes[0]-.02;y=cap(z);prisma(d.pin,[(z+.24,cap(z+.24)-.02),(z+.2,y+.07),(z-.05,y+.085),(z-.34,cap(z-.34)-.01)],0,.46);bloque(d.neg,0,y+.035,z+.215,.38,.05,.03,-.2,0)
+    # ── agregados ──
+    a=e.aleron
+    if a=='gt':z=CZ+.2;aleron(d.al,z,cap(z)-.03,cap(z)+.34,.88)
+    elif a=='pato':z=CZ;prisma(d.al,[(z+.38,cap(z+.38)-.01),(z+.14,cap(z+.14)+.03),(z-.06,cap(z+.14)+.12),(z-.04,cap(z+.14)+.07),(z+.05,cap(z+.14)-.06)],0,1.5)
+    elif a in('techo','techoalto'):
+        z=C.ZA[-1][1];y=top(z+.05);u=.14 if a=='techoalto' else 0;prisma(d.al,[(z+.14,y+.0+u),(z-.06,y+.03+u),(z-.34,y+.05+u),(z-.33,y+.02+u),(z-.06,y-.015+u)],0,1.24)
+        for s in(-1,1):prisma(d.al,[(z+.06,y-.06),(z-.3,y-.03),(z-.34,y+.1+u),(z+.02,y+.04+u)],s*.62,.014)
+    y=top((C.techo[0][0]+C.techo[-1][0])/2);za,zb=C.techo[-1][0],C.techo[0][0]
+    if e.porta:
+        for s in(-1,1):bloque(d.neg,s*.52,y+.05,(za+zb)/2,.035,.035,za-zb-.05,0,0)
+        for s in(-1,1):
+            for z in(za-.12,zb+.12):bloque(d.neg,s*.5,y+.0,z,.03,.12,.05,0,0)
+        for i in range(4 if H else 2):bloque(d.neg,0,y+.06,za-.08-(za-zb-.16)*i/(3 if H else 1),1.08,.028,.05,0,0)
+        if e.porta=='canoa':
+            for s in(0,):
+                L_=(za-zb)/2+.55;zc=(za+zb)/2;n=9 if H else 5;bm=bmesh.new();fil=[]
+                for i in range(n+1):
+                    u=-1+2*i/n;w=.27*(1-abs(u)**2.4)+.01;hh=.17*(1-abs(u)**4*.4);fil.append([bm.verts.new(B((w*math.cos(t_*math.pi/6),y+.09+(abs(u)**3)*.09+hh*math.sin(t_*math.pi/6),zc+u*L_))) for t_ in range(7)])
+                for i in range(n):
+                    for j in range(6):bm.faces.new((fil[i][j],fil[i][j+1],fil[i+1][j+1],fil[i+1][j]))
+                    bm.faces.new((fil[i][6],fil[i][0],fil[i+1][0],fil[i+1][6]))
+                bmesh.ops.recalc_face_normals(bm,faces=bm.faces);une(d.sec,bm);bm.free()
+        if e.porta=='bultos':
+            bloque(d.sec,-.2,y+.17,(za+zb)/2+.18,.5,.2,.5,0,.03);bloque(d.neg,.26,y+.15,(za+zb)/2-.05,.36,.16,.62,0,.05);tubo(d.sec,-.15,y+.16,(za+zb)/2-.4,.1,.3)
+    if e.luces:
+        bloque(d.neg,0,y+.03,za+.0,1.1,.045,.07)
+        for x in((-.4,-.135,.135,.4)):tubo(d.neg,x,y+.1,za,.085,.07);tubo(d.far,x,y+.1,za+.045,.07,.01)
+    if e.pods:
+        for x in(-.36,-.13,.13,.36):q=zf(e.pods,x)+.06;tubo(d.neg,x,e.pods,q-.02,.095,.1);tubo(d.far,x,e.pods,q+.035,.078,.01)
+    if e.defensa:
+        z=NZ+.13;y=e.defensa
+        for s in(-1,1):bloque(d.neg,s*.34,y,z,.055,.5,.055,0,.01);bloque(d.neg,s*.72,y+.0,z-.05,.05,.32,.05,0,.01)
+        for q in(-.2,.0,.2):bloque(d.neg,0,y+q,z,1.46 if abs(q)<.1 else .74,.045,.045,0,.008)
+    if e.snorkel:
+        z=C.ZD[0][1];xx=C.ac[0][1]+.05;bloque(d.neg,xx,hl+.02,z+.1,.07,.09,.36,0,.015);prisma(d.neg,[(z+.02,hl),(z+.1,hl),(C.ZD[-1][1]+.06,C.y1+.12),(C.ZD[-1][1]-.03,C.y1+.12)],xx,.07);bloque(d.neg,xx,C.y1+.15,C.ZD[-1][1]+.05,.1,.12,.12,0,.015)
+    if e.auxilio:q=zt(e.auxilio);tubo(d.neg,0,e.auxilio,q-.12,.33,.2,24 if H else 12);tubo(d.sec,0,e.auxilio,q-.23,.19,.02,16)
+    if e.chimenea:
+        for s in(-1,1):tubov(d.sec,s*.8,hl-.05,C.y1+.34,C.ZA[0][1]-.14,.06);tubov(d.neg,s*.8,hl-.05,hl+.4,C.ZA[0][1]-.14,.078)
+    if e.caja:
+        z0,z1=e.caja
+        if e.caja_=='cajones':
+            for i,z in enumerate((z0-.28,z0-.8,z0-1.32)):
+                if z-.24<z1:continue
+                for s in(-1,1):
+                    yb=hl-.28
+                    for k_ in range(2 if i<2 else 1):bloque(d.sec,s*.33,yb+.17+k_*.3,z,.6,.27,.46,0,.008);bloque(d.neg,s*.33,yb+.17+k_*.3,z+.232,.5,.03,.01,0,0);bloque(d.pin,s*.33,yb+.315+k_*.3,z,.5,.05,.38,0,.02)
+        elif e.caja_=='tanque':tubo(d.sec,0,hl+.02,(z0+z1)/2,.36,z0-z1-.35,20 if H else 10);[bloque(d.neg,0,hl+.02,z,.8,.8,.04,0,.02) if 0 else tubo(d.neg,0,hl+.02,z,.375,.05,20 if H else 10) for z in(z0-.45,z1+.45)]
+def abrecaja(c,z0,z1,h):
+    v=c.detalle
+    def f(d):
+        bm=bmesh.new();bmesh.ops.create_cube(bm,size=1);hl=ip(0,*C.hombro)
+        for q in bm.verts:q.co=B((q.co.x*1.42,hl-h/2+.15+q.co.z*(h+.3),(z0+z1)/2+q.co.y*(z0-z1)))
+        corte(d.cu,bm);v(d)
+    c['detalle']=f
+
+E=lambda **k:NS(k)
+deriva('centella','chango',kz=1.07,dh=-.06,kh=.86,cdz=-.08,kc=1.1,ka=-1.95,al=.06,R=.33,ra=.395,est=E(fy=.58,faros='fina',g=False,stops='barra',sy=.76,aleron='techoalto',toma=1,cx=(-.3,.3),porton=1))
+deriva('remate','cupe',kz=1.11,dh=.0,kh=.93,cdz=-.12,kc=1.12,al=.012,ra=.4,cintura=.0,nervio=.035,pd=(.08,4,4),R=.34,est=E(fy=.63,faros='rect',rn=2,rx=(.42,.85),g=(.53,.73),gx=(0,.34),barras=7,bmat='sec',marco=1,cromo=1,stops='rect',sy=.74,paragolpes=.1,py=.45,moldura='sec',my=.5,mh=.03,cx=(-.55,.55)))
+deriva('dona','gt',kz=.93,dh=.05,kh=1.16,cdz=.02,kc=.93,corona=1.9,al=.02,cintura=.0,bultos=((1.24,.42,.11),(-1.24,.5,.11)),bv=((0,.8),(.4,1),(.8,.95),(1,.2)),lomos=((1.24,.1),(-1.24,.05)),est=E(fy=.66,faros='red2',fr=.1,fx=.64,g=(.44,.6),gx=(0,.3),barras=5,marco=1,cromo=1,stops='red',sy=.72,paragolpes=.075,py=.36,moldura='sec',my=.62,mh=.018,cx=(.4,)))
+deriva('lancha','chango',kz=1.27,dh=.0,kh=.96,cdz=-.16,kc=1.42,ka=-2.33,al=.02,R=.33,ra=.4,boca=2.05,est=E(fy=.66,faros='red4',careta=1,g=(.57,.75),gx=(0,.22),barras=5,cromo=1,stops='vert',sy=.8,paragolpes=.09,py=.42,moldura='sec',my=.66,mh=.13,porta='canoa',porton=1,cx=(-.5,)))
+abrecaja(deriva('cajon','puestero',kz=1.08,dh=.0,cdz=.12,kc=1.04,est=E(fy=.82,faros='red2',fr=.1,g=(.7,.94),gx=(0,.44),barras=6,cromo=1,stops='vert',sy=.86,alto=1,paragolpes=.17,py=.54,cx=(.6,),caja=(-.66,-2.3),caja_='cajones',luces=1)),-.64,-2.3,.34)
+deriva('cumbre','chango',kz=1.1,dh=.24,kh=1.1,cdz=-.04,kc=1.16,ka=-2.0,al=.06,R=.42,ra=.505,ejes=(1.3,-1.3),bultos=((1.3,.6,.1),(-1.3,.6,.1)),fondo=.42,est=E(fy=.9,faros='red2',fr=.1,g=(.8,1.0),gx=(0,.44),barras=3,bmat='pin',stops='vert',sy=1.02,alto=1,paragolpes=.15,py=.64,porta='bultos',auxilio=1.05,defensa=.82,porton=1,cx=(.6,)))
+deriva('guanaco','chango',kz=1.2,dh=.2,kh=.98,cdz=-.1,kc=1.28,ka=-2.12,recto=0,al=.05,R=.4,ra=.485,ejes=(1.42,-1.42),bultos=((1.42,.55,.1),(-1.42,.58,.1)),boca=1.98,est=E(fy=.88,faros='rect',rx=(.5,.85),g=(.8,.95),gx=(0,.42),barras=3,bmat='neg',stops='vert',sy=1.0,alto=1,paragolpes=.13,py=.66,snorkel=1,luces=1,porton=1,cx=(.6,)))
+deriva('rapido','chango',kz=1.03,dh=-.02,kh=.95,al=.085,R=.34,ra=.41,ejes=(1.24,-1.24),bultos=((1.24,.52,.14),(-1.24,.54,.14)),est=E(fy=.64,faros='red4',fr=.075,careta=1,g=(.57,.71),gx=(0,.2),barras=3,stops='red',sy=.76,pods=.8,aleron='techoalto',toma=1,porton=1,cx=(-.2,.2)))
+abrecaja(deriva('surco','puestero',kz=1.1,dh=.16,kh=1.06,kw=1.05,cdz=.1,R=.5,ra=.6,al=.08,fondo=.5,bultos=((1.5,.68,.1),(-1.5,.68,.1)),ejes=(1.54,-1.54),est=E(fy=1.0,faros='rect',rx=(.6,.88),g=(.78,1.14),gx=(0,.5),barras=5,bmat='pin',stops='vert',sy=1.02,alto=1,paragolpes=.24,py=.68,defensa=.92,chimenea=1,cx=(.6,),caja=(-.66,-2.34),caja_='tanque')),-.66,-2.34,.36)
+deriva('chivo','cupe',kz=.9,dh=.21,kh=1.02,al=.07,R=.42,ra=.5,ejes=(1.26,-1.26),bultos=((1.26,.55,.12),(-1.26,.58,.12)),fondo=.4,est=E(fy=.82,faros='red4',fr=.08,g=(.76,.9),gx=(0,.2),barras=3,bmat='neg',careta=1,stops='red',sy=.98,alto=1,luces=1,auxilio=1.14,defensa=.74,cx=(-.4,)))
+def d_sombra(d):
+    d_zaino(d);z=-2.24;prisma(d.al,[(-1.8,1.0),(-2.1,1.06),(-2.44,1.24),(-2.46,1.19),(-2.3,.98)],0,1.7)
+deriva('sombra','zaino',kh=.93,kw=1.035,espejo=(.97,.98,.36),detalle=d_sombra,est=E(fy=.655,sy=.71))
 def patona(col,alta,sf): # rueda todoterreno para la arena
     bm=bmesh.new();L=bm.loops.layers.float_color.new('Col')
     def torno(pf,n,c):
@@ -518,3 +656,145 @@ def todo(solo=None):
     if ('zaino','a') in r:r['lona']=[lona(r['zaino','b'][0].users_collection[0],[o for o in r['zaino','b'] if not o.name.startswith('zaino_vidrio')])]
     k=bpy.data.collections.new('rueda');bpy.context.scene.collection.children.link(k);r['rueda']=[rueda(k,True,'_a'),rueda(k,False,'_b'),patona(k,True,'_a'),patona(k,False,'_b')]
     return r
+
+# ── tuneo: piezas sueltas que se apoyan sobre cada auto ──
+def tuneo(col,c,pintado):
+    global C
+    C=c;M=Molde(pintado);R_=[];id=c['id']
+    H=lambda z,x=0:(lambda h:h[0].z if h[0] else .9)(M.rayo((x,4,z),(0,-1,0)))
+    F=lambda y,x=0:(lambda h:-h[0].y if h[0] else 2.2)(M.rayo((x,y,4),(0,0,-1)));T=lambda y,x=0:(lambda h:-h[0].y if h[0] else -2.2)(M.rayo((x,y,-4),(0,0,1)))
+    def pieza(n,f):
+        d=NS(neg=bmesh.new(),pin=bmesh.new(),sec=bmesh.new(),far=bmesh.new());f(d)
+        for k,m,x in(('neg','negro','n'),('pin','pintado','p'),('sec','sec','s'),('far','faros','f')):
+            if len(d[k].verts):o=obj(f'{id}_t_{n}_{x}',d[k],m,col);filos(o,30);R_.append(o)
+            else:d[k].free()
+    ch=id=='chango';pu=id=='puestero';yc=ip(-2,*C.hombro)-.1;CZ=T(yc,.3)
+    # ── alerones ──
+    ax=.8 if pu else .44;zb=(C.ZA[-1][1]+.12) if ch else CZ+.3
+    def pato(d):
+        if ch:z=C.ZA[-1][1]+.04;y=H(z+.04);prisma(d.neg,[(z+.1,y-.03),(z-.2,y+.02),(z-.46,y+.1),(z-.45,y+.055),(z-.2,y-.05)],0,1.26)
+        else:
+            y=H(zb,ax);y2=H(CZ+.08,ax);prisma(d.neg,[(CZ+.36,y-.0),(CZ+.12,y2+.035),(CZ-.09,y2+.15),(CZ-.07,y2+.09),(CZ+.03,y2-.05)],0,1.56)
+    def ala(d,alto,an,fo,dos=0,nom=0):
+        y0=H(zb,ax);z=zb-.12;y=y0+alto
+        def hoja(y,k,a2):
+            prisma(d.neg,[(z+.17*k,y-.012),(z+.12*k,y+.022),(z-.02,y+.038),(z-.2*k,y+.095),(z-.21*k,y+.08),(z-.02,y+.012)],0,a2*2)
+        hoja(y,fo,an)
+        if dos:hoja(y-.2,fo*.8,an-.02)
+        for s in(-1,1):
+            prisma(d.neg,[(z+.26,y0-.05),(z+.04,y0-.05),(z-.06,y+.01),(z+.08,y+.01)],s*ax,.024)
+            prisma(d.pin,[(z+.2*fo,y-.1-.17*dos),(z-.24*fo,y-.1-.17*dos),(z-.27*fo,y+.15),(z+.1*fo,y+.1)],s*an,.018)
+    pieza('pato',pato);pieza('gt',lambda d:ala(d,.3,.88,1));pieza('doble',lambda d:ala(d,.46,.9,1.05,1));pieza('gigante',lambda d:ala(d,.62,1.0,1.7))
+    # ── trompa ──
+    yb=ip(C.ejes[0]+C.ra+.2,*C.piso);y1=yb+.06;zz_=lambda x:max([F(yb+q,x) for q in(.08,.14,.2,.28,.36)]);z0=zz_(0);z0=z0 if z0>1 else C.trompa[2][1];z7=zz_(.7);k=min(.6,max(.02,(z0-z7)/.7**2.6)) if z7>1 else .2
+    def labio2(d):
+        labio(d.neg,yb-.005,z0-.09,k,.93,.38)
+        for s in(-1,1):
+            for q in(0,1):x=.84;zz=max(z0-.45,F(yb+.2+q*.12,x))-.12;bloque(d.neg,s*.93,yb+.2+q*.12,zz,.12,.012,.2,.25,0)
+    def split(d):
+        labio(d.neg,yb-.03,z0+.0,k,1.0,.62)
+        for s in(-1,1):
+            prisma(d.pin,[(z0+.2-k*.9,yb-.02),(z0-.4,yb-.02),(z0-.4,yb+.1),(z0+.16-k*.9,yb+.16)],s*.99,.018)
+            y2=yb+.24;za=max(z0-.2,F(y2,.42))-.02;zz=z0+.22-k*.1
+            n=(zz-za,yb-.02-y2);prisma(d.sec,[(za,y2-.012),(zz,yb-.032),(zz,yb-.008),(za,y2+.012)],s*.42,.022)
+    def defen(d):
+        yc=yb+.32;z=max(z0,F(yc),F(yc+.15))+(.17 if pu else .11)
+        for s in(-1,1):
+            bloque(d.sec,s*.36,yc,z,.05,.44,.05,0,.012);bloque(d.neg,s*.36,yb+.12,z-.1,.06,.05,.24,0,0);prisma(d.sec,[(z+.02,yc-.03),(z+.02,yc+.03),(z-.22-k*.3,yc+.03),(z-.22-k*.3,yc-.03)],s*.74,.045)
+        for q in(-.19,.0,.19):bloque(d.sec,0,yc+q,z,1.5 if q==0 else .76,.045,.045,0,.01)
+        for x in(-.2,.2):tubo(d.neg,x,yc+.31,z,.09,.08);tubo(d.far,x,yc+.31,z+.045,.075,.01);bloque(d.neg,x,yc+.2,z,.03,.06,.03,0,0)
+    pieza('labio',labio2);pieza('split',split);pieza('defensa',defen)
+    # ── capó ──
+    zp=C.ZD[0][1];zn=F(ip(2.2,*C.hombro)-.08);zc=zp+(zn-zp)*(.42 if id!='filo' else .36)
+    def toma(d):
+        a,b=zc+.3,zc-.34;prisma(d.pin,[(a,H(a)-.03),(a-.04,H(a)+.09),(zc,H(zc)+.115),(b,H(b)-.0),(b,H(b)-.04)],0,.5);bloque(d.neg,0,H(a)+.035,a-.012,.42,.07,.03,-.1,0);bloque(d.pin,0,H(a)+.035,a+.002,.03,.08,.03,-.1,0)
+    def pers(d):
+        for s in(-1,1):
+            for q in range(5):z=zc+.28-q*.13;y=H(z,s*.36);bloque(d.neg,s*.36,y+.018,z,.34,.014,.1,.32,0);bloque(d.neg,s*.36,y+.004,z-.0,.36,.006,.1,0,0)
+        for s in(-1,1):z=zn-.2;tubo(d.sec,s*.55,H(z,.55)+.012,z,.022,.02)
+    def sopla(d):
+        y=H(zc)+.0;bloque(d.neg,0,y+.03,zc,.52,.12,.66,0,.02);bloque(d.sec,0,y+.16,zc,.36,.16,.54,0,.03)
+        for q in range(6):bloque(d.neg,0,y+.17,zc-.22+q*.088,.375,.13,.022,0,0)
+        bloque(d.neg,0,y+.27,zc+.02,.3,.07,.4,0,.02);prisma(d.sec,[(zc+.28,y+.29),(zc+.24,y+.42),(zc-.16,y+.4),(zc-.2,y+.3)],0,.36)
+        for x in(-.115,0,.115):bloque(d.neg,x,y+.355,zc+.262,.095,.085,.03,-.25,0)
+        for a_,r in((.1,.07),(.25,.05)):tubo(d.sec,0,y+a_,zc+.35,r,.05)
+        prisma(d.neg,[(zc+.335,y+.04),(zc+.365,y+.04),(zc+.365,y+.3),(zc+.335,y+.3)],0,.07)
+    pieza('toma',toma);pieza('persianas',pers);pieza('soplador',sopla)
+    # ── techo ──
+    ta,tb=C.techo[-1][0],C.techo[0][0];tm=(ta+tb)/2;yt=H(tm)
+    def ttoma(d):
+        a=ta-(.38 if pu else .12);prisma(d.pin,[(a,H(a)-.03),(a-.03,H(a)+.095),(a-.2,H(a-.2)+.09),(a-.52,H(a-.52)-.0),(a-.52,H(a-.52)-.04)],0,.32);bloque(d.neg,0,H(a)+.04,a-.008,.26,.065,.02,-.1,0)
+    def luces(d):
+        z=ta-(.4 if pu else .06);y=H(z)+(.1 if pu else 0);bloque(d.neg,0,y+.045,z,1.06,.04,.06)
+        for s in(-1,1):bloque(d.neg,s*.46,y+.0,z,.03,.09,.05,0,0)
+        for x in(-.4,-.135,.135,.4):tubo(d.neg,x,y+.115,z,.085,.07);tubo(d.far,x,y+.115,z+.04,.07,.01)
+    def porta(d):
+        L_=max(.75,ta-tb-.05);y=max(H(ta-.05),yt)
+        for s in(-1,1):
+            bloque(d.neg,s*.5,y+.06,tm,.035,.035,L_,0,0);bloque(d.neg,s*.5,y+.13,tm,.025,.025,L_,0,0)
+            for z in(tm-L_/2+.03,tm,tm+L_/2-.03):bloque(d.neg,s*.5,y+.05,z,.025,.17,.025,0,0)
+        for i in range(5):bloque(d.neg,0,y+.06,tm-L_/2+.02+(L_-.04)*i/4,1.0,.025,.045,0,0)
+        tubov(d.neg,-.14,y+.08,y+.26,tm-.02,.31,22);tubov(d.sec,-.14,y+.2,y+.265,tm-.02,.17,16);bloque(d.sec,.34,y+.17,tm+.08,.17,.2,.34,0,.03)
+    pieza('ttoma',ttoma);pieza('luces',luces);pieza('porta',porta)
+    # ── costados ──
+    xl=ip(0,*C.ancho)+.01;yp=ip(0,*C.piso);l=(C.ejes[0]-C.ra)*2-.1
+    def faldon(d):
+        for s in(-1,1):bloque(d.neg,s*(xl+.05),yp-.015,0,.17,.03,l);prisma(d.pin,[(l/2-.02,yp),(-l/2+.02,yp),(-l/2+.02,yp+.17),(-l/2+.22,yp+.09),(l/2-.02,yp+.05)],s*(xl+.125),.018)
+    def canos(d):
+        for s in(-1,1):
+            tubo(d.sec,s*(xl+.06),yp+.04,.02,.05,l-.12,12);tubo(d.neg,s*(xl+.06),yp+.04,-l/2+.06,.038,.06,12)
+            for z in(-l*.3,0,l*.3):bloque(d.neg,s*(xl+.02),yp+.05,z,.08,.04,.03,0,0)
+            for q in range(4):bloque(d.sec,s*(xl+.02),yp+.1,l/2-.12-q*.1,.05,.09,.05,.3,.01)
+    pieza('faldon',faldon);pieza('canos',canos);return R_
+def llanta(col,tipo): # otras llantas: el bronce es el color que después se cambia en el juego
+    bm=bmesh.new();L=bm.loops.layers.float_color.new('Col');go=(.012,.012,.013);br=(.42,.25,.12);os=(.02,.02,.022);n=36
+    def cara(vs,c):
+        f=bm.faces.new(vs)
+        for l in f.loops:l[L]=(*c,1)
+    def torno(pf,n,c):
+        a=[[bm.verts.new((x,r*math.cos(i*math.tau/n),r*math.sin(i*math.tau/n))) for i in range(n)] for x,r in pf]
+        for j in range(len(pf)-1):
+            for i in range(n):cara((a[j][i],a[j][(i+1)%n],a[j+1][(i+1)%n],a[j+1][i]),c)
+    torno([(-.13,.27),(-.135,.31),(-.11,.338),(.1,.34),(.128,.322),(.133,.29),(.122,.262)],n,go);torno([(.122,.262),(.128,.255),(.112,.242),(.02,.232),(-.06,.225)],n,br);torno([(-.06,.235),(-.06,.0001)],n//2,os)
+    if tipo not in('turbina','chapa'):torno([(.03,.19),(.032,.06)],n//2,(.3,.3,.31))
+    def rayo(a0,tw,pf):
+        q=[]
+        for r,x,w in pf:
+            a=a0+tw*(r/.25);p=lambda w_,x_:bm.verts.new((x_,r*math.cos(a)-w_*math.sin(a),r*math.sin(a)+w_*math.cos(a)));q.append([p(-w,x-.03),p(-w*.75,x),p(w*.75,x),p(w,x-.03)])
+        for i in range(len(q)-1):
+            for j in range(3):cara((q[i][j],q[i][j+1],q[i+1][j+1],q[i+1][j]),br)
+    if tipo=='cinco':
+        for k in range(5):rayo(k*math.tau/5,0,((.03,.07,.03),(.13,.09,.034),(.245,.116,.05)))
+        torno([(.095,.0001),(.095,.035),(.078,.055),(.05,.06)],16,br)
+    if tipo=='malla':
+        for k in range(10):
+            for s in(-1,1):rayo(k*math.tau/10,s*.36,((.04,.066,.008),(.14,.088,.008),(.245,.118,.009)))
+        torno([(.098,.0001),(.098,.02),(.08,.05),(.05,.055)],16,br)
+    if tipo=='turbina':
+        torno([(.108,.245),(.118,.2),(.118,.075),(.1,.06)],n,br);torno([(.104,.062),(.1,.0001)],16,os)
+        for k in range(20):
+            a=k*math.tau/20;q=[]
+            for r,da in((.09,0),(.225,.16)):
+                for d_ in(-.05,.05):
+                    b=a+da+d_*(.6 if r<.1 else 1);q.append(bm.verts.new((.1195,r*math.cos(b),r*math.sin(b))))
+            cara((q[0],q[2],q[3],q[1]),os)
+    if tipo=='chapa':
+        torno([(.1,.242),(.06,.22),(.05,.19),(.085,.12),(.085,.07),(.1,.06),(.108,.05),(.108,.0001)],n,br)
+        for k in range(12):
+            a=k*math.tau/12;cara([bm.verts.new((.0705+.0*r,(.168+.017*math.cos(b))*math.cos(a)-.024*math.sin(b)*math.sin(a),(.168+.017*math.cos(b))*math.sin(a)+.024*math.sin(b)*math.cos(a))) for r in(0,) for b in[j*math.tau/10 for j in range(10)]],os)
+        for k in range(5):
+            a=k*math.tau/5;cara([bm.verts.new((.0875,.092*math.cos(a)+.011*math.cos(b),.092*math.sin(a)+.011*math.sin(b))) for b in[j*math.tau/6 for j in range(6)]],(.3,.3,.31))
+    bmesh.ops.recalc_face_normals(bm,faces=bm.faces)
+    o=obj('llanta_'+tipo+'_a',bm,'rueda',col);filos(o,32);return o
+JUGABLES=['cupe','gt','chango','puestero','filo','zaino'];LLANTAS=['cinco','malla','turbina','chapa']
+def piezas(r):
+    k=bpy.data.collections.new('tuneo');bpy.context.scene.collection.children.link(k);t={}
+    for c in AUTOS:
+        if c['id'] in JUGABLES and (c['id'],'a') in r:t[c['id']]=tuneo(k,c,r[c['id'],'a'][0]);print('TUNEO',c['id'],sum(len(o.data.polygons) for o in t[c['id']]))
+    t['llantas']=[llanta(k,q) for q in LLANTAS];return t
+def fichas(r):
+    import json as J;f={}
+    for c in AUTOS:
+        if c['id'] in JUGABLES or (c['id'],'a') not in r:continue
+        s=c.sup or NS(zf=lambda y,x=0:2.32,zt=lambda y,x=0:-2.36);e=c.get('est') or NS();f[c['id']]=dict(R=c['R'],eje=round((c['ejes'][0]-c['ejes'][1])/2,3),luz=[e.fx or .64,e.fy,round(s.zf(e.fy,.5)+.04,2)],stop=[.62,e.sy or round(e.fy+.1,2),round(s.zt(e.sy or e.fy+.1,.5)-.05,2)],z0=round(s.zt(c['fondo']+.4)-.12,2))
+    open('fichas.json','w').write(J.dumps(f));print(J.dumps(f))
