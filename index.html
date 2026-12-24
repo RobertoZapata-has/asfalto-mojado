@@ -6,6 +6,7 @@
 <meta name="claude:search" content="Juego de carreras 3D de noche bajo la lluvia, para celular o teclado. Se corre en una ciudad con neones y asfalto mojado, con modos circuito, eliminación, sprint, derrape y fuga. Si aparece la policía se corta la carrera y hay que escapar. Arcade de autos callejeros con nitro, derrapes y persecuciones.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#0a1719">
+<meta property="og:title" content="Asfalto Mojado"><meta property="og:image" content="https://robertozapata-has.github.io/asfalto-mojado/tex/portada.jpg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;1,700;1,800&display=swap">
 <style>
 :root{color-scheme:dark;--y:#ffd21f;--ink:#f4f6f2;--bg:#0a1719;--red:#ff3b30;--blue:#3d8bff}
@@ -82,7 +83,8 @@ h1{margin:0;font:italic 800 clamp(50px,15vw,104px)/.8 "Barlow Condensed","Arial 
 #fin p,#nota p{margin:0;max-width:26em;font-size:20px;white-space:pre-line}
 .gr{min-width:230px;min-height:54px;background:var(--y);color:#14180a;font:italic 800 25px/1 "Barlow Condensed",sans-serif;border-radius:4px}
 .gr.sec{background:#1d3438;color:var(--ink)}
-#carga{position:fixed;inset:0;z-index:9;display:grid;place-content:center;text-align:center;background:var(--bg);font-size:22px}
+#carga{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;justify-content:flex-end;padding:0 24px calc(30px + env(safe-area-inset-bottom));font-size:22px;background:linear-gradient(#0a171900 45%,#0a1719e6 85%),url(tex/portada.jpg) 22% 50%/cover var(--bg)}
+#carga::before{content:"Asfalto Mojado";font:italic 800 clamp(54px,8.4vw,130px)/.84 "Barlow Condensed","Arial Narrow",sans-serif;text-transform:uppercase;margin-bottom:12px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -120,7 +122,7 @@ h1{margin:0;font:italic 800 clamp(50px,15vw,104px)/.8 "Barlow Condensed","Arial 
 <div id="nota" hidden><h2>Instalar</h2><p id="notaP"></p><button class="gr" id="notaX">Listo</button></div>
 <div id="carga">Mojando el asfalto…</div>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/jsm/"}}</script>
-<script>addEventListener('error',e=>{const c=document.getElementById('carga');if(c&&!c.hidden)c.textContent='No se pudo cargar el juego. Revisá la conexión y volvé a abrirlo.'},true)</script>
+<script>addEventListener('error',e=>{const c=document.getElementById('carga');if(c&&!c.hidden&&e.target.tagName!=='LINK')c.textContent='No se pudo cargar el juego. Revisá la conexión y volvé a abrirlo.'},true)</script>
 <script type="module">
 import * as THREE from 'three';
 const $=i=>document.getElementById(i), V=THREE.Vector3, PI=Math.PI, TAU=PI*2;
