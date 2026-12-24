@@ -1,7 +1,8 @@
 // Guarda el juego en el celu para que abra sin conexión. Subir el número al publicar cambios.
-const V='asfalto-1';
+const V='asfalto-2';
 const BASE=['./','index.html','manifest.webmanifest','icono-192.png','icono-512.png','vendor/three.module.min.js',
  ...['EffectComposer','RenderPass','UnrealBloomPass','OutputPass','Pass','ShaderPass','MaskPass'].map(f=>`vendor/jsm/postprocessing/${f}.js`),
+ ...['asfalto','ruta','asfalto-n','vereda','muro','ladrillo','fachada','neones','carteles','cielo','locales'].map(f=>`tex/${f}.jpg`),
  ...['CopyShader','LuminosityHighPassShader','OutputShader'].map(f=>`vendor/jsm/shaders/${f}.js`)];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(BASE)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('asfalto-')&&k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
