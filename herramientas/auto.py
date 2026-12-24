@@ -17,7 +17,7 @@ B=lambda p:V((p[0],-p[2],p[1]))
 MAT={}
 def mats():
     for n,c,r,m,e in [('pintado',(.17,.008,.03),.25,.45,0),('negro',(.006,.007,.008),.45,.3,0),('vidrio',(.004,.006,.007),.05,.5,0),('faros',(1,.96,.85),.3,0,7),('stops',(1,.02,.01),.3,0,4),('rueda',(1,1,1),.4,.4,0),('sec',(.75,.36,.15),.3,.6,0)]:
-        t=bpy.data.materials.new('AM_'+n);b=t.node_tree.nodes['Principled BSDF'];b.inputs['Base Color'].default_value=(*c,1);b.inputs['Roughness'].default_value=r;b.inputs['Metallic'].default_value=m
+        t=bpy.data.materials.new('AM_'+n);b=next(n for n in t.node_tree.nodes if n.type=='BSDF_PRINCIPLED');b.inputs['Base Color'].default_value=(*c,1);b.inputs['Roughness'].default_value=r;b.inputs['Metallic'].default_value=m
         if e:b.inputs['Emission Color'].default_value=(*c,1);b.inputs['Emission Strength'].default_value=e
         if n=='rueda':
             a=t.node_tree.nodes.new('ShaderNodeVertexColor');a.layer_name='Col';t.node_tree.links.new(a.outputs['Color'],b.inputs['Base Color'])
