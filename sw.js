@@ -1,10 +1,10 @@
 // Guarda el juego en el celu para que abra sin conexión. Subir el número al publicar cambios.
-const V='asfalto-23';
+const V='asfalto-24';
 const BASE=['./','index.html','manifest.webmanifest','icono-192.png?v=2','icono-512.png?v=2','mod/autos.bin?v=17','mod/taller.bin?v=15','vendor/three.module.min.js',
  ...['EffectComposer','RenderPass','UnrealBloomPass','OutputPass','Pass','ShaderPass','MaskPass'].map(f=>`vendor/jsm/postprocessing/${f}.js`),
  ...['asfalto','ruta','asfalto-n','vereda','muro','ladrillo','fachada','neones','carteles','cielo','locales','portada','tierra','pasto','nieve','roca','arena',...['centro','industria','vinas','cornisa','dunas','godoy','platanos','olivos','embalse','manzano','volcan','diamante','monte','atuel','llano','payunia','final','zcentro','zvinas','zmonte'].flatMap(k=>['noche','tarde','dia'].map(m=>`v_${k}_${m}`))].map(f=>`tex/${f}.jpg`),
  ...['alamos','pinos','parra','jarillas','algarrobos','taller_a','taller_b',...['taller','nene','turco','pipa','negra','tano','mono','quiroga','zurdo','ledesma','salvatierra','chiva','tractor','bocha','diamante','manzana','gringa','baqueano','capitan','elvira','pocho','chispa'].map(k=>'p_'+k),...['circuito','elim','sprint','derrape','fuga'].map(k=>'m_'+k),...Array.from({length:18},(_,k)=>'c_'+k)].map(f=>`tex/${f}.webp`),
- ...['menu','carrera','fuga','efectos'].map(f=>`son/${f}.mp3`),...['inicio','lona','quiroga','salvatierra','zurdo'].map(f=>`cine/${f}.mp4`),
+ ...['menu','carrera','fuga','noche','efectos'].map(f=>`son/${f}.mp3`),...['inicio','lona','quiroga','salvatierra','zurdo'].map(f=>`cine/${f}.mp4`),
  ...['CopyShader','LuminosityHighPassShader','OutputShader'].map(f=>`vendor/jsm/shaders/${f}.js`)];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(BASE.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('asfalto-')&&k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
