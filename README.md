@@ -35,3 +35,7 @@ seis autos originales modelados en Blender (Tupungato, Viento Blanco, Chango, Pu
 - La historia está en `CAPS` (capítulos, diálogos y objetivos), `PROLOGO` y `PRONTO`. El garaje sale de `herramientas/garaje.py`.
 
 Límites departamentales: [mgaitan/departamentos_argentina](https://github.com/mgaitan/departamentos_argentina), con datos del Instituto Geográfico Nacional.
+
+## Antes de vender o monetizar
+
+`son/suno.mp3` se hizo con el plan gratis de Suno y es solo para uso personal, sin ganar plata. Antes de vender el juego: poner `SUNO=false` en `index.html` (vuelve a sonar `menu.mp3`), sacar `suno` de `sw.js` y borrar el archivo. Pagar el plan después no da permiso para esta canción: habría que hacer otra con el plan pago.
