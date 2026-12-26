@@ -1,0 +1,8 @@
+import * as THREE from '/home/claude/juego/node_modules/three/build/three.module.js';import fs from 'fs';
+const h=fs.readFileSync('/home/claude/asfalto-mojado/index.html','utf8');const a=h.indexOf('const PISTAS={'),b=h.indexOf('const enArena=');
+export const {PISTAS,ATAJOS}=new Function(h.slice(a,b)+';return{PISTAS,ATAJOS}')();const V=THREE.Vector3;
+export const ang=a=>{a%=Math.PI*2;return a>Math.PI?a-2*Math.PI:a<-Math.PI?a+2*Math.PI:a};
+export function trazar(pts){const c=new THREE.CatmullRomCurve3(pts.map(p=>new V(p[0],0,p[1])),true,'centripetal');c.arcLengthDivisions=2000;const L=c.getLength(),N=Math.round(L/2),ds=L/N,P=c.getSpacedPoints(N).slice(0,N),T=[],K=[];for(let i=0;i<N;i++)T.push(new V().subVectors(P[(i+1)%N],P[(i+N-1)%N]).normalize());for(let i=0;i<N;i++){const a=T[(i+N-3)%N],b=T[(i+3)%N];K.push(ang(Math.atan2(b.x,b.z)-Math.atan2(a.x,a.z))/(6*ds))}return{L,N,ds,P,T,K}}
+export function medir(t){const{L,N,ds,P,K}=t;let cur=0,sg=0,acu=0,rm=1e9,recta=0,rmx=0,giro=0;for(let i=0;i<N;i++){const k=K[i];giro+=Math.abs(k)*ds;rm=Math.min(rm,1/Math.max(1e-5,Math.abs(k)));const s=Math.abs(k)>.006?Math.sign(k):0;if(s!==sg){if(sg&&acu>.35)cur++;acu=0;sg=s}acu+=Math.abs(k)*ds;if(Math.abs(k)<.004){recta+=ds;rmx=Math.max(rmx,recta)}else recta=0}
+ let sep=1e9;for(let i=0;i<N;i+=3)for(let j=i+3;j<N;j+=3){const g=Math.min(j-i,N-j+i)*ds;const d=Math.hypot(P[i].x-P[j].x,P[i].z-P[j].z);if(g>140&&d<sep)sep=d}return{L:Math.round(L),curvas:cur,rmin:Math.round(rm),recta:Math.round(rmx),giro:+(giro/6.283).toFixed(2),sep:Math.round(sep)}}
+if(process.argv[1].endsWith('tz.mjs'))for(const k in PISTAS)if(!PISTAS[k].zona)console.log(k.padEnd(10),JSON.stringify(medir(trazar(PISTAS[k].p))),(ATAJOS[k]||[]).length);

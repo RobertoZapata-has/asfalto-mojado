@@ -4,7 +4,7 @@ Juego de carreras 3D de noche y bajo la lluvia, para el celu y la PC. Si aparece
 
 **Jugar:** https://robertozapata-has.github.io/asfalto-mojado/
 
-Modos: circuito, eliminación, sprint, derrape y fuga.
+Modos: circuito, eliminación, sprint, contrarreloj, radar, derrape y fuga.
 
 | | Celu | PC |
 |---|---|---|
@@ -32,6 +32,8 @@ seis autos originales modelados en Blender (Tupungato, Viento Blanco, Chango, Pu
 - El manejo de cada auto está en `AUTOS` el trazado de cada pista en `PISTAS` y la luz de cada horario en `MOMENTOS`, al principio de `index.html`.
 - `NIVELES` tiene la dificultad de los rivales. Los árboles, la parra y los suelos salen de `herramientas/plantas.py`, `suelos.py` y `laminas.py`.
 - Teclas: flechas para manejar, Espacio derrape, Shift nitro, C cámara, P pausa.
+- Cada departamento es un territorio (`TERR`): cuatro retos dan bolsa y, al juntar lo que se pide, se abre el duelo con el jefe. `MANAS` dice cómo corre cada uno, `PAGA` cuánto da cada reto y `PRECIO` cuánto sale cada pieza, en petrom.
+- Los atajos (`ATAJOS`) van por número de nodo: si se cambia el trazado de una pista, hay que volver a calcularlos.
 - La historia está en `CAPS` (capítulos, diálogos y objetivos), `PROLOGO` y `PRONTO`. El garaje sale de `herramientas/garaje.py`.
 
 Límites departamentales: [mgaitan/departamentos_argentina](https://github.com/mgaitan/departamentos_argentina), con datos del Instituto Geográfico Nacional.
