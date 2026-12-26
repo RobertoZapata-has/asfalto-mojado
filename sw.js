@@ -1,5 +1,5 @@
 // Guarda el juego en el celu para que abra sin conexión. Subir el número al publicar cambios.
-const V='asfalto-29';
+const V='asfalto-30';
 const BASE=['./','index.html','manifest.webmanifest','icono-192.png?v=2','icono-512.png?v=2','mod/autos.bin?v=17','mod/taller.bin?v=15','vendor/three.module.min.js',
  ...['EffectComposer','RenderPass','UnrealBloomPass','OutputPass','Pass','ShaderPass','MaskPass'].map(f=>`vendor/jsm/postprocessing/${f}.js`),
  ...['asfalto','ruta','asfalto-n','vereda','muro','ladrillo','fachada','neones','carteles','cielo','locales','portada','tierra','pasto','nieve','roca','arena',...['centro','industria','vinas','cornisa','dunas','godoy','platanos','olivos','embalse','manzano','volcan','diamante','monte','atuel','llano','payunia','final','zcentro','zvinas','zmonte'].flatMap(k=>['noche','tarde','dia'].map(m=>`v_${k}_${m}`))].map(f=>`tex/${f}.jpg`),

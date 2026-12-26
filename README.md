@@ -43,3 +43,9 @@ Límites departamentales: [mgaitan/departamentos_argentina](https://github.com/m
 ## Antes de vender o monetizar
 
 `son/suno.mp3` se hizo con el plan gratis de Suno y es solo para uso personal, sin ganar plata. Antes de vender el juego: poner `SUNO=false` en `index.html` (vuelve a sonar `menu.mp3`), sacar `suno` de `sw.js` y borrar el archivo. Pagar el plan después no da permiso para esta canción: habría que hacer otra con el plan pago.
+
+## Lugares de cada departamento y color de película
+
+- Cada pista tiene un lugar propio armado por código: `OBRAS` (cómo se construye), `LUGAR` (qué va en cada pista) y `lugares()` (busca dónde ponerlo). Son versiones simplificadas, no copias exactas.
+- El color de película se aplica en el mapeo de tonos y también a los videos. Se prende y apaga desde el menú principal.
+- La pintura de los autos refleja una foto del entorno que se saca al cargar cada pista (`fotoEntorno`).
