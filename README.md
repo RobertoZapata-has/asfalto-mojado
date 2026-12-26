@@ -34,6 +34,8 @@ seis autos originales modelados en Blender (Tupungato, Viento Blanco, Chango, Pu
 - Teclas: flechas para manejar, Espacio derrape, Shift nitro, C cámara, P pausa.
 - Cada departamento es un territorio (`TERR`): cuatro retos dan bolsa y, al juntar lo que se pide, se abre el duelo con el jefe. `MANAS` dice cómo corre cada uno, `PAGA` cuánto da cada reto y `PRECIO` cuánto sale cada pieza, en petrom.
 - Los atajos (`ATAJOS`) van por número de nodo: si se cambia el trazado de una pista, hay que volver a calcularlos.
+- La hora y el clima salen al azar (`sorteo`): en Carrera libre se pueden fijar, y en la historia cambian cada vez que se corre un reto. `ambiente()` arma cada combinación.
+- La carta del Zurdo y las patentes (`tex/carta`, `tex/chapa`, `tex/let_*`) se modelaron en Blender con `herramientas/carta`.
 - La historia está en `CAPS` (capítulos, diálogos y objetivos), `PROLOGO` y `PRONTO`. El garaje sale de `herramientas/garaje.py`.
 
 Límites departamentales: [mgaitan/departamentos_argentina](https://github.com/mgaitan/departamentos_argentina), con datos del Instituto Geográfico Nacional.
