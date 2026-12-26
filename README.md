@@ -49,3 +49,10 @@ Límites departamentales: [mgaitan/departamentos_argentina](https://github.com/m
 - Cada pista tiene un lugar propio armado por código: `OBRAS` (cómo se construye), `LUGAR` (qué va en cada pista) y `lugares()` (busca dónde ponerlo). Son versiones simplificadas, no copias exactas.
 - El color de película se aplica en el mapeo de tonos y también a los videos. Se prende y apaga desde el menú principal.
 - La pintura de los autos refleja una foto del entorno que se saca al cargar cada pista (`fotoEntorno`).
+
+## Árboles, muros, agua y vuelo de largada
+
+- `herramientas/arboles.py` + `laminas_arboles.py`: plátano, olivo y algarrobo con corteza (Blender). `herramientas/muros.py`: ladrillo, piedra, teja, chapa, hormigón, adobe, revoque, madera, paneles, ventanas y el relieve del agua.
+- `MAT_` dice qué material lleva cada color de las `OBRAS`.
+- `agua()` refleja el cielo y la cordillera, se aclara y hace espuma contra la costa, y fondea veleros.
+- `armarVuelo()` arma el vuelo de dron antes de largar. Se corta con un toque y no se repite al reintentar la misma pista.
