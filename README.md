@@ -62,3 +62,8 @@ Límites departamentales: [mgaitan/departamentos_argentina](https://github.com/m
 - `herramientas/lugares.py` esculpe las figuras (Cristo Redentor, Cristo Rey, Retorno a la Patria, fuerte de San Carlos) y `lugares_paquete.py` las junta en `mod/lugares.bin`. En el juego entran con `modelo()`; el resto de cada lugar se arma en `OBRAS`.
 - En la montaña no hay pinos: van coirones (`plantas.py coiron`) y peñascos. El cobertizo queda solo en Las Heras.
 - `herramientas/choques.py` arma `son/choques.mp3`. Ver `CREDITOS.md`.
+
+## Versión 33: autos argentinos
+- El Zaino y la Sombra son un Torino de TC; el Remate, un Falcon Sprint; la Doña, un 504 coupé; el Rápido, un Renault 12 de rally. El Bramido (Chevy TC90) es un auto nuevo del garaje.
+- `herramientas/torino.py` y `herramientas/ajenos.py` adaptan los modelos de `herramientas/modelos/`; `paquete.py` los une con los de `autos.py`.
+- Cromados con material propio, juntas de chapa por auto y pantalla de créditos en el menú (ver CREDITOS.md).
