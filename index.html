@@ -115,6 +115,7 @@ h1{margin:0;font:italic 800 clamp(64px,19vw,150px)/.8 "Barlow Condensed","Arial 
 .gr.sec{color:var(--ink)}
 #carga{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;justify-content:flex-end;padding:0 24px calc(30px + env(safe-area-inset-bottom));font-size:22px;background:linear-gradient(#0a171900 45%,#0a1719e6 85%),url(tex/portada.jpg) 22% 50%/cover var(--bg)}
 #carga::before{content:"Asfalto Mojado";font:italic 800 clamp(54px,8.4vw,130px)/.84 "Barlow Condensed","Arial Narrow",sans-serif;text-transform:uppercase;margin-bottom:12px}
+@media (min-aspect-ratio:1/1){#carga::before{font-size:clamp(40px,11vh,70px);margin-bottom:6px}#carga{font-size:18px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 /* tarjetas: siempre foto del juego arriba y chapa con el nombre abajo; la elegida se pinta de amarillo */
 .carta{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-width:0;padding:0!important;overflow:hidden;text-align:left;border-radius:8px;background:#0d1a1d 50% 45%/cover;box-shadow:0 5px 0 #071012,0 10px 16px #0009;transition:transform .08s,box-shadow .08s}
@@ -424,6 +425,8 @@ const MODOS={
   radar:{n:'Radar',d:'Pasá a fondo por los 4 radares',vueltas:1,riv:0,solo:1,radar:1},
   derrape:{n:'Derrape',d:'75 segundos para sumar',riv:0,tiempo:75},
   fuga:{n:'Fuga',d:'Perdelos y escondete',riv:0,fuga:1}};
+// E va antes que la pista y los autos: si la última pista guardada es de arena, los autos ya lo consultan al crearse
+const E={estado:'menu',cap:null,modo:MODOS[leer('modo','')]?leer('modo',''):'circuito',t:0,pausa:false,fuga:false};
 let calidad=leer('calidad',TACTIL?1:2), sonido=(v=>v===true?2:v===false?0:v)(leer('sonido',2)), pintura=leer('pintura',0), autoId=autoGuardado(), pistaId=PISTAS[leer('pista','centro')]?leer('pista','centro'):'centro';
 let momento=MOMENTOS[leer('momento','')]?leer('momento',''):PISTAS[pistaId].propio,pista=ambiente(pistaId,momento);
 
@@ -1313,7 +1316,6 @@ function zona(b,lado,avisa){b.addEventListener('pointerdown',e=>{if(e.target.clo
 const avisaZona=()=>$('mandos').hidden?aplicarDedos():probando();zona($('zI'),()=>'i',avisaZona);zona($('zD'),()=>'d',avisaZona);
 
 // ───────── Partida ─────────
-const E={estado:'menu',cap:null,modo:MODOS[leer('modo','')]?leer('modo',''):'circuito',t:0,pausa:false,fuga:false};
 let avisoT=0;const aviso=(t,s='',dur=2)=>{const a=$('aviso');a.textContent=t;if(s){const m=document.createElement('small');m.textContent=s;a.append(m)}a.classList.toggle('num',/^\d$/.test(t));a.style.opacity=1;avisoT=dur};
 const reloj=t=>`${Math.floor(t/60)}:${(t%60).toFixed(1).padStart(4,'0')}`;
 function colocar(a,s,d,v=0){enPista(s,d,a);a.s=env(s);a.d=d;a.v=v;a.prog=s;a.idx=Math.round(a.s/ds)%N;a.rol=a.cab=a.vol=0;a.frena=0;a.nitro=0;a.at=null;a.y=suelo_(a.s);a.vy=0;a.vuela=0;a.pen=Math.atan(cuesta(a.s));if(a===yo){camY=a.y;camP=0}}
