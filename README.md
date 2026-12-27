@@ -71,3 +71,10 @@ Límites departamentales: [mgaitan/departamentos_argentina](https://github.com/m
 ## Versión 34: carga a prueba de fallas
 - Los archivos se piden con reintentos; si algo falla al abrir, el juego borra su copia guardada y vuelve a bajar solo una vez. Si sigue, muestra el motivo y un botón.
 - `sw.js` baja solo lo que cambió: al subir una versión hay que sumar sus archivos a `CAMBIOS`.
+
+## Versión 36: diques, cordillera al oeste y edificios con detalle
+- El Atuel pasa por arriba del dique Valle Grande (contrafuertes, vertedero, central), baja al río y lo deja de fondo. El embalse tiene el murallón de El Carrizal con compuertas y torre de toma.
+- La cordillera se ve solo al oeste (izquierda del mapa).
+- `herramientas/plano_edificios.mjs` saca las medidas, `edificios.py` arma los edificios en Blender con la sombra horneada y `edificios_paquete.py` los suma a `mod/lugares.bin`.
+- `herramientas/patona.py`: cubiertas de barro 4x4 para la arena.
+- Prueba de arranque: `herramientas/prueba_arranque.mjs`.

@@ -2,7 +2,7 @@
 
 **Sonidos de choques** (`son/choques.mp3`): mezclados con `herramientas/choques.py` a partir de grabaciones de dominio público (CC0) de Freesound, reunidas por @matthewabides en [rallybench](https://github.com/matthewthedude/rallybench) (código bajo licencia MIT, © 2026 @matthewabides). La lista completa de autores está en su `docs/sounds.md`. ¡Gracias!
 
-**Monumentos**: modelados para este juego mirando fotos de Wikimedia Commons y el plano original del Arco de Desaguadero. Son versiones simplificadas; no se usó ninguna foto dentro del juego.
+**Monumentos, edificios y diques**: modelados para este juego mirando fotos de Wikimedia Commons y el plano original del Arco de Desaguadero. Son versiones simplificadas; no se usó ninguna foto dentro del juego.
 
 **Autos**: cinco están basados en modelos de otras personas, con licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Cambios: se sacó el interior y las marcas de las texturas, se suavizó la chapa, se agregaron piezas (ópticas, parrilla, cromados, llantas, guardabarros, vidrios) y se armó una versión liviana. Los originales están en `herramientas/modelos/`.
 
