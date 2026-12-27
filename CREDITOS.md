@@ -4,7 +4,7 @@
 
 **Monumentos, edificios y diques**: modelados para este juego mirando fotos de Wikimedia Commons y el plano original del Arco de Desaguadero. Son versiones simplificadas; no se usó ninguna foto dentro del juego.
 
-**Autos**: cinco están basados en modelos de otras personas, con licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Cambios: se sacó el interior y las marcas de las texturas, se suavizó la chapa, se agregaron piezas (ópticas, parrilla, cromados, llantas, guardabarros, vidrios) y se armó una versión liviana. Los originales están en `herramientas/modelos/`.
+**Autos**: ocho están basados en modelos de otras personas, con licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Cambios: se sacó el interior y las marcas de las texturas, se suavizó la chapa, se agregaron piezas (ópticas, parrilla, cromados, llantas, guardabarros, vidrios) y se armó una versión liviana. Los originales están en `herramientas/modelos/` (el Fuego, en una versión reducida).
 
 | En el juego | Modelo original | Autor |
 |---|---|---|
@@ -13,5 +13,8 @@
 | Remate | [1973 Ford Falcon Sprint](https://sketchfab.com/3d-models/1973-ford-falcon-sprint-996ef7e85c094a7ab1ef216b5e2c4fef) | [supranakamura](https://sketchfab.com/supranakamura) |
 | Doña | [Peugeot 504 coupé](https://sketchfab.com/3d-models/peugeot-504-coupe-low-poly-956b25eca9fe4d41864b2ef7b1401159) | [Islide](https://sketchfab.com/Islide) |
 | Rápido | [VEHICLE - RENAULT 12](https://sketchfab.com/3d-models/vehicle-renault-12-2805526e30f2478984ad6409b9391181) | [Thcyrax](https://sketchfab.com/thcyrax) |
+| Centella | [Fiat 147 Low Poly](https://sketchfab.com/3d-models/fiat-147-low-poly-fbc8fafed6be4090bf6128d287780559) | [4kuma.design](https://sketchfab.com/4kuma.design) |
+| Cerro Negro | [Ford Sierra Cosworth RS500](https://sketchfab.com/3d-models/ford-sierra-cosworth-rs500-4ce93fca01c2461fa27a6dcab7b01aaf) | [TheTallOne](https://sketchfab.com/TheTallOne) |
+| Fogata | [Renault FUEGO](https://sketchfab.com/3d-models/renault-fuego-37a0f282de1046a680dbde3664cebacd) | [boitaloran](https://sketchfab.com/boitaloran) |
 
 Los demás autos son diseños propios. Es un juego de fans, sin fines comerciales y sin relación con las marcas.

@@ -707,7 +707,7 @@ def tuneo(col,c,pintado):
     pieza('labio',labio2);pieza('split',split);
     if not e_.defensa and not e_.pods:pieza('defensa',defen)
     # ── capó ──
-    zp=C.ZD[0][1];zn=F(ip(2.2,*C.hombro)-.08);zc=zp+(zn-zp)*(.42 if id!='filo' else .36)
+    zp=C.ZD[0][1];zn=C.zn or F(ip(2.2,*C.hombro)-.08);zc=zp+(zn-zp)*(.42 if id!='filo' else .36)
     def toma(d):
         a,b=zc+.3,zc-.34;prisma(d.pin,[(a,H(a)-.03),(a-.04,H(a)+.09),(zc,H(zc)+.115),(b,H(b)-.0),(b,H(b)-.04)],0,.5);bloque(d.neg,0,H(a)+.035,a-.012,.42,.07,.03,-.1,0);bloque(d.pin,0,H(a)+.035,a+.002,.03,.08,.03,-.1,0)
     def pers(d):

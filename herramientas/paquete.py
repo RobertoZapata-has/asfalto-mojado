@@ -12,8 +12,8 @@ def pon(x):
     while len(out)%4:out.append(0)
     o=len(out);out.extend(x.tobytes());return o
 # los autos que ahora son modelos adaptados (torino.py y ajenos.py) reemplazan a los de autos.py
-OTROS={'patona','zaino','sombra','remate','dona','rapido'}
-for r in('autos.glb','torino.glb','ajenos.glb','patona.glb'):
+OTROS={'patona','centella','zaino','sombra','remate','dona','rapido'}
+for r in('autos.glb','torino.glb','ajenos.glb','ajenos2.glb','patona.glb'):
   abre(r)
   for nd in j['nodes']:
       if 'mesh' not in nd or r=='autos.glb' and nd['name'].split('_')[0] in OTROS:continue

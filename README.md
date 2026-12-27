@@ -78,3 +78,7 @@ Límites departamentales: [mgaitan/departamentos_argentina](https://github.com/m
 - `herramientas/plano_edificios.mjs` saca las medidas, `edificios.py` arma los edificios en Blender con la sombra horneada y `edificios_paquete.py` los suma a `mod/lugares.bin`.
 - `herramientas/patona.py`: cubiertas de barro 4x4 para la arena.
 - Prueba de arranque: `herramientas/prueba_arranque.mjs`.
+
+## Versión 37: Fiat 147, Sierra y Fuego
+- La Centella de Chispa es un Fiat 147; el Turco corre con un Sierra (Cerro Negro) y La Negra con una Fuego (Fogata). Los dos últimos también están en el garaje.
+- `herramientas/ajenos2.py` los adapta. El Fuego original tiene 2,2 millones de triángulos: en `modelos/` queda la versión reducida.
