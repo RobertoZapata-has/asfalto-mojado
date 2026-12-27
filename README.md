@@ -56,3 +56,9 @@ Límites departamentales: [mgaitan/departamentos_argentina](https://github.com/m
 - `MAT_` dice qué material lleva cada color de las `OBRAS`.
 - `agua()` refleja el cielo y la cordillera, se aclara y hace espuma contra la costa, y fondea veleros.
 - `armarVuelo()` arma el vuelo de dron antes de largar. Se corta con un toque y no se repite al reintentar la misma pista.
+
+## Monumentos, montaña y choques
+
+- `herramientas/lugares.py` esculpe las figuras (Cristo Redentor, Cristo Rey, Retorno a la Patria, fuerte de San Carlos) y `lugares_paquete.py` las junta en `mod/lugares.bin`. En el juego entran con `modelo()`; el resto de cada lugar se arma en `OBRAS`.
+- En la montaña no hay pinos: van coirones (`plantas.py coiron`) y peñascos. El cobertizo queda solo en Las Heras.
+- `herramientas/choques.py` arma `son/choques.mp3`. Ver `CREDITOS.md`.

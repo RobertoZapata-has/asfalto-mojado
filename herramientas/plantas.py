@@ -105,3 +105,10 @@ def algarrobo(k):
     m=len(pu);n=30000;i=rg.integers(0,m,n);a=np.array([x[0] for x in pu]);b=np.array([x[1] for x in pu]);t=rg.uniform(.1,1.25,n);p=a[i]+(b-a)[i]*t[:,None]+rg.normal(0,.15,(n,3));p[:,2]-=np.abs(rg.normal(0,.12,n));q=rg.uniform(0,1,n)[:,None];c=np.array([.07,.12,.03])*(1-q)+np.array([.21,.26,.08])*q
     caras(hojas(p,u(rg.normal(0,.8,(n,3))+np.array([0,0,.6])),rg.normal(0,1,(n,3)),rg.uniform(.07,.17,n),rg.uniform(.025,.05,n)),c,hj);toma(S,f'pl_algarrobo{k}.png',768,768,7.6,0,3.72,7.6)
 if 'monte' in sys.argv:[jarilla(k) for k in range(3)];[algarrobo(k) for k in range(3)]
+
+def coiron(k):
+    S=limpia();hj=mat('h',.35);n=2600;a=rg.uniform(0,6.28,n);r=rg.beta(1.2,2.5,n)*.24;b=np.c_[np.cos(a)*r,np.sin(a)*r,np.zeros(n)];ab=.10+r*2.6+rg.normal(0,.13,n);L=rg.uniform(.55,1.05,n)*(1-.25*r/.24);q=rg.uniform(0,1,n)[:,None];c=np.array([.46,.34,.13])*(1-q)+np.array([.70,.58,.30])*q;v=rg.uniform(0,1,n)<.22;c[v]=[.24,.26,.09];P=[];C=[];p0=b;w=.0085*np.ones(n);sd=np.c_[-np.sin(a),np.cos(a),0*a]
+    for s in range(4):
+        d=u(np.c_[np.cos(a)*np.sin(ab),np.sin(a)*np.sin(ab),np.cos(ab)]);p1=p0+d*(L/4)[:,None];w1=w*(.86 if s<3 else .1);P.append(np.stack([p0-sd*w[:,None],p0+sd*w[:,None],p1+sd*w1[:,None],p1-sd*w1[:,None]],1));C.append(c*(.35+.22*s));p0=p1;w=w1;ab=ab+.20+.14*rg.uniform(0,1,n)
+    caras(np.concatenate(P),np.concatenate(C),hj);toma(S,f'pl_coiron{k}.png',512,512,1.9,0,.94,1.9,48)
+if 'coiron' in sys.argv:[coiron(k) for k in range(3)]

@@ -17,7 +17,7 @@ def bloques(fil,col,j,des=.5,r=0): # hiladas trabadas: devuelve distancia al bor
 # ladrillo visto (32 hiladas x 8)
 w=ru(1.1,8);b,r=bloques(28,8,3.2);b=np.clip(b+w*.10,0,1);gris('m_ladrillo',np.where(b>.55,.62+.42*r+w*.05,.98+w*.04)*(1+.07*ru(1.6)),bl(b,.8)*3+ru(.8,20)*.25,.55,82)
 # piedra en bloques irregulares
-b,r=bloques(8,5,5,.37);n=ru(1.5,3);b2=bl(np.clip(b+n*.12,0,1),1.2);gris('m_piedra',(.60+.36*r+n*.08+ru(.7,20)*.05)*(.45+.55*b2),b2*7+n*2.2+ru(.9,10)*1.0,.42,82)
+b,r=bloques(8,5,5,.37);n=ru(1.5,3);b2=bl(np.clip(b+n*.12,0,1),1.2);gris('m_piedra',(.78+.18*r+n*.035+ru(.7,20)*.03)*(.55+.45*b2),b2*5+n*1.1+ru(.9,10)*.6,.34,82)
 # teja colonial: canales verticales y escalones
 ca=16;p=np.abs(np.sin(X/N*np.pi*ca));fi=16;q=(Y/N*fi)%1;r=rg.random((fi,ca*2))[(Y/N*fi).astype(int)%fi,(X/N*ca).astype(int)%(ca*2)];h=p**.7*9+(q)*4;gris('m_teja',(.55+.5*r+ru(1.4)*.06)*np.where(q<.10,.45,1)*(.5+.5*p),bl(h,.8),.30,82)
 # chapa acanalada con chorreaduras de óxido
