@@ -67,3 +67,7 @@ Límites departamentales: [mgaitan/departamentos_argentina](https://github.com/m
 - El Zaino y la Sombra son un Torino de TC; el Remate, un Falcon Sprint; la Doña, un 504 coupé; el Rápido, un Renault 12 de rally. El Bramido (Chevy TC90) es un auto nuevo del garaje.
 - `herramientas/torino.py` y `herramientas/ajenos.py` adaptan los modelos de `herramientas/modelos/`; `paquete.py` los une con los de `autos.py`.
 - Cromados con material propio, juntas de chapa por auto y pantalla de créditos en el menú (ver CREDITOS.md).
+
+## Versión 34: carga a prueba de fallas
+- Los archivos se piden con reintentos; si algo falla al abrir, el juego borra su copia guardada y vuelve a bajar solo una vez. Si sigue, muestra el motivo y un botón.
+- `sw.js` baja solo lo que cambió: al subir una versión hay que sumar sus archivos a `CAMBIOS`.
