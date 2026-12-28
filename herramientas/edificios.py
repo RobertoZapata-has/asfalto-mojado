@@ -178,31 +178,6 @@ def arma(o,log,op):# repite el plano con piezas ricas
             if n[1]>.5 and ar>30 and MAT.get(col) in('teja','chapa') or col=='#a98f68':o.techumbre(*p,n,col,paso=op.get('paso',.62))
             else:o.quad(*p,n,col)
 # ── lo propio de cada lugar ──
-def gomez(o):
-    g='#b9b4a8';c='#cfcabd'
-    for y in(28.0,):o.moldura(9,y,11,34,20,g,.9,.45)
-    o.moldura(-9,38.6,7.5,15,15,c,.9,.5);o.cj(9.6,3.2,-.1,34,.28,2.6,'#8f8b82',sin='').cj(9.6,3.48,-1.36,34,.34,.10,'#3a3d40')
-    for i in range(11):x=-5.5+i*3.05;o.cj(x,-.2,.55,.34,3.5,.34,c);o.barra((x,5.4,.9),(x,3.5,-1.2),.03,'#3a3d40',4)
-    for i in range(10):x=-4+i*3.05;o.vano(x,.25,.80,2.5,2.7,est=2,simple=1)
-    for k in range(8):
-        for i in range(6):
-            if rs.rand()<.33:o.split(-4.2+i*5.3+rs.rand()*2,3.75+k*3.1+3.0-2.95,.62)
-    for i in range(12):
-        x=-6+i*2.9;o.cj(x,29.4,1.4,.12,1.1,.12,'#3a3d40')
-    o.baranda((-7,29,1.4),(25.5,29,1.4),1.1,3.0)
-    for x,z in((4,9),(14,13),(20,8)):o.tb(x,29,z,1.3,2.2,'#e4e2da',n=16).cup(x,31.2,z,1.3,'#e4e2da',n=14,k=.35,m=3)
-    o.cj(9,29,15,6,3,5,g).escalera(6.4,29,12.4,3.2)
-    for y in(1.0,):o.vano(-9,-.1,-.05,4.2,4.4,est=2,marco='#8f8b82')
-    o.cj(-9,4.6,-.9,6.5,.35,2.2,'#8f8b82')
-def pasaje(o):
-    b='#d8c4a0';o.moldura(0,16.2,10,42,19,b,1.3,.75).dentiles(-21,21,15.75,.5,b,.62,.26,.42,.34);o.balaustrada(-4,21,17.7,.45,b,1.05)
-    for k in range(14):x=-20.8+k*3.2;o.cj(x,-1,.32,.62,17,.5,b,sin='t').cj(x,15.2,.22,.86,.5,.7,b,sin='t').cj(x,-1,.22,.86,1.9,.7,'#b39378',sin='t')
-    for j in range(13):
-        x=-19.2+j*3.2
-        if j%2==0:o.toldo(x,3.9,.36,2.7,1.35,'#4f7565','#efe6cf')
-        for y in(4.75,8.95):o.cj(x,y,-.10,2.2,.16,1.1,b,sin='').baranda((x-1.02,y+.16,-.58),(x+1.02,y+.16,-.58),.95,.24,'#2a2d30',.018).baranda((x-1.02,y+.16,-.58),(x-1.02,y+.16,.40),.95,.5,'#2a2d30',.018).baranda((x+1.02,y+.16,-.58),(x+1.02,y+.16,.40),.95,.5,'#2a2d30',.018)
-    for x in(-20.8,-11.2,-1.6,8,17.6):o.farol(x,3.6,.05)
-    o.moldura(-12,26.9,8,15,16,b,.75,.7).dentiles(-19.4,-4.6,26.6,-.02,b,.55,.24,.32,.3).moldura(-12,34.5,8,13.8,14.8,b,.6,.5);o.balaustrada(-19.5,-4.5,28.55,-.85,b,.95)
 def parc(o):
     g='#a9adae'
     for i in range(17):
@@ -387,8 +362,8 @@ def fuerte(o):
     for i in range(12):x=-13+i*2.3;o.barra((x,-1,.2),(x,.9,.2),.06,'#6a4a30',5)
     for v in(.2,.65):o.barra((-13,v,.2),(12.3,v,.2),.03,'#6a4a30',4)
     o.cj(11,-1,1.4,2.2,1.7,.2,'#6a4a30',t=(1,1)).cj(11,.35,1.2,2.0,1.1,.08,'#e2d8c2')
-MAS=dict(gomez=gomez,pasaje=pasaje,parc=parc,bodega=bodega,capilla=capilla,chimenea=chimenea,bovedas=bovedas,aceitera=aceitera,nautico=nautico,estacion=estacion,silos=silos,antena=antena,iglesia=iglesia,cristo=cristo,cristoRey=cristoRey,retorno=retorno,fuerte=fuerte)
-OP=dict(gomez=dict(vano=dict(marco='#cfcabd'),zoc=0),pasaje=dict(vano=dict(marco='#d8c4a0')),capilla=dict(zoc=0,vano=dict(marco='#e6dfce'),paso=.5),bovedas=dict(vano=dict(marco='#ffffff',carp='#7fc3cf')),nautico=dict(vano=dict(marco='#f0ede4',carp='#2d6f9a')),chimenea=dict(vano=dict(marco='#dccfb4')),bodega=dict(vano=dict(marco='#e2d8c2')),aceitera=dict(vano=dict(marco='#c9c2aa',carp='#5f7a3e'),czoc='#a59c8c'),antena=dict(zoc=0))
+MAS=dict(parc=parc,bodega=bodega,capilla=capilla,chimenea=chimenea,bovedas=bovedas,aceitera=aceitera,nautico=nautico,estacion=estacion,silos=silos,antena=antena,iglesia=iglesia,cristo=cristo,cristoRey=cristoRey,retorno=retorno,fuerte=fuerte)
+OP=dict(capilla=dict(zoc=0,vano=dict(marco='#e6dfce'),paso=.5),bovedas=dict(vano=dict(marco='#ffffff',carp='#7fc3cf')),nautico=dict(vano=dict(marco='#f0ede4',carp='#2d6f9a')),chimenea=dict(vano=dict(marco='#dccfb4')),bodega=dict(vano=dict(marco='#e2d8c2')),aceitera=dict(vano=dict(marco='#c9c2aa',carp='#5f7a3e'),czoc='#a59c8c'),antena=dict(zoc=0))
 # ── presas ──
 def contrafuerte():# Valle Grande: un contrafuerte de 11 m de ancho y 30 de alto, con cabeza, alma y nervaduras. Coronamiento en y=0, aguas abajo hacia -z
     o=Obra();h='#b3b1a8';g='#8f8d85';H=30;tal=lambda y:-1.0-(-y)*.62
@@ -489,11 +464,16 @@ def hornear(o,nr=34,R=7.,piso=True):
         out.append(dict(m=k[0],c=k[1],V=v,N=N,F=f,O=ao.astype('f')))
     return out
 if __name__=='__main__':
-    pl=json.load(open(os.path.dirname(os.path.abspath(__file__))+'/planos_edificios.json'));que=sys.argv[1:] or [*MAS,'contrafuerte','vertedero','central','compuertas','torre'];os.makedirs('/tmp/ed/np',exist_ok=True)
+    sys.modules['edificios']=sys.modules['__main__'];import km0;KM0=('gomez','pasaje','peatonal')
+    pl=json.load(open(os.path.dirname(os.path.abspath(__file__))+'/planos_edificios.json'));que=sys.argv[1:] or [*MAS,'contrafuerte','vertedero','central','compuertas','torre',*KM0];os.makedirs('/tmp/ed/np',exist_ok=True)
     for k in que:
         rs=np.random.RandomState(5)
         if k in MAS:o=Obra();arma(o,[] if k=='antena' else pl[k],OP.get(k,{}));MAS[k](o)
+        elif k in KM0:o=Obra();getattr(km0,k)(o)
         else:o=globals()[k]()
+        if k in KM0[:2]:# cimientos: que la pendiente de la calle no deje el edificio en el aire
+            for g in o.g.values():
+                for v in g[0]:v[v[:,1]<-.15,1]-=2.2
         if k=='antena':
             arma(o,[c for c in pl[k] if c[0]!='cara'],OP['antena'])
         p=hornear(o);np.save(f'/tmp/ed/np/{k}.npy',np.array(p,dtype=object),allow_pickle=True);print(k,len(p),'partes',sum(len(q['V']) for q in p),'vértices',sum(len(q['F']) for q in p),'triángulos',flush=True)
