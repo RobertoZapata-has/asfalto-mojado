@@ -261,7 +261,7 @@ Con «Reiniciar todo» también perdés los autos ganados, el petrom y las pieza
 <script>
 // si algo falla al abrir: primero se repara solo (borra la copia guardada y vuelve a bajar); si sigue, muestra el motivo y un botón
 (()=>{let ya=false;const caja=document.getElementById('carga');
-const reparar=async()=>{return;if(navigator.onLine!==false)try{for(const k of await caches.keys())if(k.startsWith('asfalto-'))await caches.delete(k);for(const g of await navigator.serviceWorker.getRegistrations())if(g.scope.includes('asfalto-mojado'))await g.unregister()}catch{}
+const reparar=async()=>{location.replace(location.pathname+"?r="+Date.now());return;if(navigator.onLine!==false)try{for(const k of await caches.keys())if(k.startsWith('asfalto-'))await caches.delete(k);for(const g of await navigator.serviceWorker.getRegistrations())if(g.scope.includes('asfalto-mojado'))await g.unregister()}catch{}
   const u=new URL(location.href);u.searchParams.set('r',Date.now());location.replace(u)};
 window.__falla=m=>{if(ya||!caja||caja.hidden)return;ya=true;let v=1;try{v=+sessionStorage.getItem('asfmapa.rep')||0;sessionStorage.setItem('asfmapa.rep',v+1)}catch{}
   if(!v&&navigator.onLine!==false&&self===top){caja.textContent='Un archivo bajó mal. Lo estoy bajando de nuevo…';setTimeout(reparar,900);return}

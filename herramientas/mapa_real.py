@@ -9,7 +9,7 @@ def r(a,b,n=1):
 # ── página aparte: comparte archivos con el juego pero no su partida guardada ni su copia sin internet
 s=s.replace('<head>','<head><base href="../">',1);assert '<base href' in s
 s=s.replace("'asfalto.'+k","'asfmapa.'+k").replace("'asfalto.rep'","'asfmapa.rep'")
-r("const reparar=async()=>{","const reparar=async()=>{return;")
+r("const reparar=async()=>{","const reparar=async()=>{location.replace(location.pathname+\"?r=\"+Date.now());return;")
 r("if(!marco&&location.protocol==='https:'){","if(false){")
 s=re.sub(r'<title>.*?</title>','<title>Mapa real · Asfalto Mojado</title>',s,count=1)
 a="const leer=(k,d)=>{try{return JSON.parse(localStorage.getItem('asfmapa.'+k))??d}catch{return d}};"
