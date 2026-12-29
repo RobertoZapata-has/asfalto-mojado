@@ -4,7 +4,7 @@
 
 **Monumentos, edificios y diques**: modelados para este juego mirando fotos de Wikimedia Commons y el plano original del Arco de Desaguadero. Son versiones simplificadas; no se usó ninguna foto dentro del juego.
 
-**Prueba con el mapa real** (`mapa-real/`): calles y plazas © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright), con licencia [ODbL](https://opendatacommons.org/licenses/odbl/). Altura del terreno: SRTM (NASA). Las calles están enderezadas y ensanchadas para poder correr, y los edificios son inventados, salvo los del Km 0.
+**Prueba con el mapa real** (`mapa-real/`): calles y plazas © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright), con licencia [ODbL](https://opendatacommons.org/licenses/odbl/). Altura del terreno: SRTM (NASA). Las calles están enderezadas y ensanchadas para poder correr, y los edificios son inventados, salvo los del Km 0. Los monumentos y fuentes de las cinco plazas están esculpidos por nosotros mirando fotos de Wikimedia Commons (no se copió ninguna foto).
 
 **Autos**: ocho están basados en modelos de otras personas, con licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Cambios: se sacó el interior y las marcas de las texturas, se suavizó la chapa, se agregaron piezas (ópticas, parrilla, cromados, llantas, guardabarros, vidrios) y se armó una versión liviana. Los originales están en `herramientas/modelos/` (el Fuego, en una versión reducida).
 
