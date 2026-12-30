@@ -42,3 +42,5 @@
 | Fogata | [Renault FUEGO](https://sketchfab.com/3d-models/renault-fuego-37a0f282de1046a680dbde3664cebacd) | [boitaloran](https://sketchfab.com/boitaloran) |
 
 Los demás autos son diseños propios. Es un juego de fans, sin fines comerciales y sin relación con las marcas.
+
+**Motores**: el del Torino sale de dos grabaciones de karlosdearma en Pixabay («Motor Torino IKA Renault andando» y «Motor Renault Torino puesta en marcha y regulando»), con licencia de contenido de Pixabay. Los otros catorce motores se calculan con `herramientas/motores.py` según los cilindros, la cilindrada y el escape de cada auto.
