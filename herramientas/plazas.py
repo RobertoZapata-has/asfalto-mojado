@@ -185,6 +185,39 @@ def godoy():
     g.une(g.eli((0,1.765,.012),(.082,.062,.088)),.03)
     for l in(-1,1):U((l*.088,1.66,-.01),(l*.084,1.58,-.028),.022,.014,.01)
     return [(*g.malla(10500,1,'godoy'),'bronce')]
+def sanmartin():
+    # San Martín de pie: casaca abotonada con charreteras y faja, botas altas, capa a la espalda y el plano de la campaña enrollado en la mano
+    g=G((-.60,-.06,-.52),(.60,1.98,.46),.0100);U=lambda a,b,ra,rb,k=.03:g.une(g.cap(a,b,ra,rb),k)
+    g.une(g.caja((0,-.02,-.02),(.34,.035,.32),.01),0)
+    for l,kz,fz in((1,-.07,-.12),(-1,.02,.05)):
+        U((l*.085,.90,0),(l*.100,.50,kz),.102,.070);U((l*.100,.50,kz),(l*.112,.13,fz+.02),.070,.050)
+        g.une(np.maximum(g.cap((l*.100,.56,kz*.9),(l*.101,.44,kz),.086),np.abs(g.y-.50)-.055),.008) # vuelta de la bota
+        U((l*.112,.060,fz+.03),(l*.135,.045,fz-.14),.050,.040,.015);U((l*.112,.09,fz+.05),(l*.112,.02,fz+.05),.040,.040,.01)
+    U((0,.94,0),(0,1.12,0),.150,.138,.05);U((-.08,1.30,.0),(.08,1.30,.0),.134,.134,.05);g.une(g.eli((0,1.29,-.05),(.170,.17,.110)),.04)
+    g.une(np.maximum(g.cap((0,1.04,0),(0,1.08,0),.160),np.abs(g.y-1.06)-.036),.006) # faja
+    for i in range(5):
+        for q in(-1,1):g.une(g.eli((q*(.034+.010*i),1.14+.055*i,-.146-.004*i+.010*(i>3)),(.013,.013,.011)),.004)
+    U((0,1.12,-.140),(0,1.40,-.140),.012,.012,.012)
+    for l in(-1,1):
+        g.une(g.eli((l*.205,1.425,0),(.094,.030,.080)),.008) # charretera y flecos
+        for i in range(7):a=-1.5+i*.5;x,z=l*(.215+.075*math.cos(a)),.074*math.sin(a);U((x,1.415,z),(x+l*.006,1.352,z),.0125,.010,.003)
+        U((l*.115,1.34,-.120),(l*.035,1.12,-.140),.028,.018,.012);U((l*.030,1.475,-.075),(l*.075,1.465,-.04),.030,.030,.012)
+        for i in range(4):U((l*(.05+.04*i),1.02,.10-.012*i),(l*(.06+.048*i),.56+.03*i,.17-.012*i+.02*math.sin(i*2)),.052,.030,.03)
+    # capa de campaña, tomada de los hombros y caída hasta los tobillos
+    g.une(g.manto([.08,.45,.90,1.28,1.44],[.33,.30,.27,.24,.17],[.10,.09,.085,.07,.05],cx=[.02,.02,.01,0,0],cz=[.24,.23,.20,.15,.09],fol=[.034,.030,.022,.011,.003],n=10,giro=.4,ruido=.6),.02)
+    for l in(-1,1):
+        U((l*.235,1.36,.09),(l*.262,.75,.16),.040,.028,.03)
+    # brazo izquierdo caído, con la mano cerrada; el derecho doblado, con el plano
+    U((-.205,1.37,0),(-.275,1.10,.01),.070,.058);U((-.275,1.10,.01),(-.265,.87,-.07),.058,.044,.02);U((-.265,.90,-.06),(-.264,.86,-.075),.056,.054,.006);mano(g,(-.264,.850,-.078),(0,-1,-.15),(1,0,0),1.10,puno=1)
+    U((.205,1.37,0),(.300,1.13,-.03),.070,.058);U((.300,1.13,-.03),(.195,1.115,-.235),.058,.044,.02);U((.215,1.117,-.20),(.200,1.116,-.225),.056,.054,.006);mano(g,(.185,1.115,-.250),(-.55,.05,-.80),(0,1,0),1.10,puno=1)
+    U((.255,1.02,-.300),(.095,1.300,-.255),.030,.030,.005)
+    # cabeza: patillas, cuello alto y pelo corto peinado hacia adelante
+    U((0,1.45,0),(0,1.56,-.01),.068,.060,.02);g.une(np.maximum(g.cap((0,1.45,0),(0,1.52,0),.082),np.abs(g.y-1.487)-.036),.006);c=(0,1.650,-.02);cara(g,c,1.16,barba=0,pelo=0,mira=.10)
+    g.une(g.eli((0,1.706,.022),(.104,.100,.110)),.015);g.une(g.eli((0,1.752,.004),(.088,.070,.094)),.03)
+    for i in range(6):g.une(g.eli((.027*(i-2.5),1.772-.009*abs(i-2.5),-.072+.008*abs(i-2.5)),(.018,.030,.026)),.012)
+    for i in range(7):a=i*.9;g.une(g.eli((.052*math.cos(a),1.800+.006*math.sin(i*2.3),.010+.052*math.sin(a)),(.032,.020,.032)),.025)
+    for q in(-1,1):U((q*.092,1.675,-.012),(q*.084,1.590,-.050),.022,.015,.008)
+    return [(*g.malla(11000,1,'sanmartin'),'bronce')]
 def alegoria(): # figura sentada en el escalón del pedestal, con un brazo sobre la rodilla y una gavilla de trigo
     g=G((-.62,-.06,-.72),(.62,1.62,.36),.0110);U=lambda a,b,ra,rb,k=.03:g.une(g.cap(a,b,ra,rb),k)
     U((0,.62,.05),(0,.98,.04),.165,.150,.05);U((-.07,1.13,.03),(.07,1.13,.03),.130,.130,.05)
@@ -196,7 +229,7 @@ def alegoria(): # figura sentada en el escalón del pedestal, con un brazo sobre
     U((-.17,1.22,.02),(-.30,.98,-.05),.066,.054);U((-.30,.98,-.05),(-.33,.80,-.25),.052,.038);mano(g,(-.33,.80,-.25),(0,-.4,-1),(1,0,0),1.05,puno=1)
     for i in range(17):a=(i-8)*.018;b=.06*math.sin(i*1.9);U((-.34-a*.6,.42,-.31-b*.5),(-.34+a,1.06,-.31+b),.022,.020,.02);g.une(g.eli((-.34+a*1.2,1.13-.3*abs(a),-.31+b*1.2),(.030,.075,.030)),.015)
     U((0,1.24,.02),(0,1.36,.01),.056,.050,.02);cara(g,(0,1.465,-.01),1.02,barba=0,pelo=1,mira=.25);return [(*g.malla(7000,1,'alegoria'),'bronce')]
-M={'jinete':jinete,'roca':roca,'roma':roma,'italianos':italianos,'relieves':relieves,'proceres':proceres,'espana':espana,'pano':pano,'godoy':godoy,'alegoria':alegoria}
+M={'jinete':jinete,'roca':roca,'roma':roma,'italianos':italianos,'relieves':relieves,'proceres':proceres,'espana':espana,'pano':pano,'godoy':godoy,'alegoria':alegoria,'sanmartin':sanmartin}
 if __name__=='__main__':
     os.makedirs('/tmp/pl',exist_ok=True);bpy.ops.wm.read_factory_settings(use_empty=True)
     for k in sys.argv[1:] or list(M):
