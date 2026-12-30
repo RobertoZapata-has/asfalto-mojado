@@ -1,4 +1,4 @@
-# Monumentos de las cinco plazas del centro, esculpidos mirando fotos de Wikimedia Commons (ver CREDITOS.md).
+# Monumentos de las cinco plazas del centro y el de Tomás Godoy Cruz, esculpidos mirando fotos de Wikimedia Commons (ver CREDITOS.md).
 # Mismo taller que lugares.py: x derecha, y arriba, el frente mira a -z. Sale mapa-real/plazas.bin
 import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import lugares as Lu
@@ -160,7 +160,43 @@ def pano(): # tela de mármol con pliegues, y la del medio con el sol y las mano
             g.une(g.cap((0,1.02,-.13),(0,1.74,-.13),.018),.008);g.une(g.eli((0,1.80,-.13),(.08,.08,.06)),.01)
         F.append((*g.malla(2600,1,'pano%d'%k),'marmol'))
     return F
-M={'jinete':jinete,'roca':roca,'roma':roma,'italianos':italianos,'relieves':relieves,'proceres':proceres,'espana':espana,'pano':pano}
+def godoy():
+    # Tomás Godoy Cruz da un paso adelante y extiende la mano para jurar la Independencia: frac, corbatín y capa caída atrás
+    g=G((-.62,-.06,-.62),(.62,1.96,.44),.0100);U=lambda a,b,ra,rb,k=.03:g.une(g.cap(a,b,ra,rb),k)
+    g.une(g.caja((0,-.02,-.02),(.34,.035,.34),.01),0)
+    for l,kz,fz in((1,-.13,-.20),(-1,.04,.10)):
+        U((l*.085,.88,0),(l*.095,.50,kz),.098,.066);g.une(g.eli((l*.095,.49,kz-.012),(.060,.064,.060)),.02);U((l*.095,.47,kz),(l*.10,.12,fz+.02),.062,.042);U((l*.10,.055,fz+.03),(l*.115,.040,fz-.13),.046,.036,.015);U((l*.10,.40,kz),(l*.10,.37,kz*1.02),.070,.068,.008)
+    U((0,.92,0),(0,1.10,0),.145,.132,.05);U((-.075,1.27,.0),(.075,1.27,.0),.128,.128,.05);g.une(g.eli((0,1.26,-.05),(.165,.17,.105)),.04)
+    # chaleco con botones, solapas y corbatín
+    for i in range(5):g.une(g.eli((0,1.24-.055*i,-.150+.006*i),(.012,.012,.010)),.004)
+    for l in(-1,1):
+        U((l*.035,1.06,-.128),(l*.105,1.36,-.115),.022,.030,.010);U((l*.105,1.36,-.110),(l*.070,1.46,-.03),.032,.034,.012);g.une(g.eli((l*.195,1.375,.0),(.078,.074,.076)),.03)
+        # faldones del frac
+        for i in range(4):U((l*(.05+.04*i),1.02,.10-.012*i),(l*(.06+.045*i),.46+.03*i,.17-.012*i+.02*math.sin(i*2)),.050,.030,.03)
+    U((-.05,1.445,-.085),(.05,1.445,-.085),.030,.030,.012);U((0,1.44,-.10),(-.02,1.36,-.135),.024,.014,.01)
+    # capa que cae del hombro izquierdo
+    g.une(g.manto([.10,.50,.95,1.30,1.42],[.30,.27,.24,.21,.16],[.10,.09,.08,.07,.05],cx=[-.10,-.09,-.07,-.04,-.02],cz=[.23,.21,.18,.14,.10],fol=[.032,.028,.020,.010,.003],n=9,giro=.6,ruido=.6),.02)
+    for i in range(5):x=-.24-.02*i;U((x,1.36-.02*i,.05),(x-.02,.52+.06*i,.10+.03*math.sin(i*2)),.036,.022,.02)
+    # brazo derecho adelante, palma hacia abajo; el izquierdo al pecho con el acta
+    U((.20,1.37,-.01),(.30,1.27,-.19),.066,.056);U((.30,1.27,-.19),(.285,1.33,-.42),.056,.042,.02);U((.285,1.33,-.42),(.284,1.335,-.44),.044,.044,.006);mano(g,(.284,1.335,-.43),(-.05,.10,-1),(-1,0,0),1.08)
+    U((-.20,1.36,0),(-.285,1.10,.0),.066,.056);U((-.285,1.10,.0),(-.15,1.04,-.19),.056,.042,.02);mano(g,(-.16,1.045,-.18),(.8,.15,-.35),(0,1,0),1.05,puno=1);U((-.11,.94,-.20),(-.06,1.20,-.21),.028,.028,.006)
+    U((0,1.42,0),(0,1.55,-.01),.062,.054,.02);c=(0,1.635,-.02);cara(g,c,1.14,barba=0,pelo=0,mira=-.10);g.une(g.eli((0,1.690,.022),(.100,.098,.106)),.015)
+    for i in range(9):a=i*.7;g.une(g.eli((.060*math.cos(a),1.755+.008*math.sin(i*2.3),.012+.062*math.sin(a)),(.040,.024,.040)),.025)
+    g.une(g.eli((0,1.765,.012),(.082,.062,.088)),.03)
+    for l in(-1,1):U((l*.088,1.66,-.01),(l*.084,1.58,-.028),.022,.014,.01)
+    return [(*g.malla(10500,1,'godoy'),'bronce')]
+def alegoria(): # figura sentada en el escalón del pedestal, con un brazo sobre la rodilla y una gavilla de trigo
+    g=G((-.62,-.06,-.72),(.62,1.62,.36),.0110);U=lambda a,b,ra,rb,k=.03:g.une(g.cap(a,b,ra,rb),k)
+    U((0,.62,.05),(0,.98,.04),.165,.150,.05);U((-.07,1.13,.03),(.07,1.13,.03),.130,.130,.05)
+    for l in(-1,1):
+        U((l*.10,.56,.0),(l*.14,.60,-.40),.125,.090,.05);U((l*.14,.60,-.40),(l*.13,.10,-.38-.04*l),.088,.062,.03);U((l*.13,.035,-.40-.04*l),(l*.14,.03,-.54-.04*l),.040,.030,.015);g.une(g.eli((l*.075,1.13,-.085),(.068,.064,.050)),.03)
+    for i in range(7):x=(i-3)*.055;U((x,.60,-.40),(x*1.25,.06,-.42+.03*math.sin(i*2)),.052,.040,.025)
+    for i in range(5):U((.13-.05*i,1.22-.02*i,-.09),(-.12+.03*i,.74+.03*i,-.13),.022,.016,.015)
+    U((.17,1.22,.02),(.27,.94,-.08),.066,.054);U((.27,.94,-.08),(.20,.72,-.33),.052,.038);mano(g,(.20,.715,-.33),(-.1,-.25,-1),(-1,0,0),1.05)
+    U((-.17,1.22,.02),(-.30,.98,-.05),.066,.054);U((-.30,.98,-.05),(-.33,.80,-.25),.052,.038);mano(g,(-.33,.80,-.25),(0,-.4,-1),(1,0,0),1.05,puno=1)
+    for i in range(17):a=(i-8)*.018;b=.06*math.sin(i*1.9);U((-.34-a*.6,.42,-.31-b*.5),(-.34+a,1.06,-.31+b),.022,.020,.02);g.une(g.eli((-.34+a*1.2,1.13-.3*abs(a),-.31+b*1.2),(.030,.075,.030)),.015)
+    U((0,1.24,.02),(0,1.36,.01),.056,.050,.02);cara(g,(0,1.465,-.01),1.02,barba=0,pelo=1,mira=.25);return [(*g.malla(7000,1,'alegoria'),'bronce')]
+M={'jinete':jinete,'roca':roca,'roma':roma,'italianos':italianos,'relieves':relieves,'proceres':proceres,'espana':espana,'pano':pano,'godoy':godoy,'alegoria':alegoria}
 if __name__=='__main__':
     os.makedirs('/tmp/pl',exist_ok=True);bpy.ops.wm.read_factory_settings(use_empty=True)
     for k in sys.argv[1:] or list(M):
