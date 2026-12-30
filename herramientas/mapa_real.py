@@ -381,7 +381,7 @@ r("uniform float real,hoja;","uniform float real,hoja;uniform vec4 pz[5];")
 r("uniforms:{real:{value:0},","uniforms:{ti:{value:new THREE.Vector4(9e5,9e5,0,0)},real:{value:0},")
 r("float man=n(w.xz*.09)*.65","if(real>.5){float pl=0.;for(int i=0;i<5;i++)pl=max(pl,step(pz[i].x,w.x)*step(w.x,pz[i].y)*step(pz[i].z,w.z)*step(w.z,pz[i].w));if(pl>.5){vec2 q=w.xz/.9,b=abs(fract(q)-.5);float le=exp(-z*.03),e=max(smoothstep(.45,.5,b.x),smoothstep(.45,.5,b.y))*le;c=mix(mix(vec3(.118,.082,.057),vec3(.165,.124,.087),mix(.5,h(floor(q)),le)),vec3(.07,.055,.045),e)*(.8+.35*n(w.xz*.3));pin=0.;}}\n float man=n(w.xz*.09)*.65")
 r("matCalle.uniforms.real.value=pista.real?pista.real.id:0;","matCalle.uniforms.real.value=pista.real?pista.real.id:0;matCalle.uniforms.ti.value.set(...(ZR.tierra||[1e6,1e6,0]),0);cielo.material.uniforms.ce.value=pista.real&&ZR.id===4?1.12:.95;matCalle.uniforms.pz.value.forEach((v,i)=>{const p=PLAZAS[i];p?v.set(RX[p[0]]+12,RX[p[1]]-12,RZ[p[2]]+12,RZ[p[3]]-12):v.set(9e5,9e5,9e5,9e5)});")
-r("iglesia:{w:28,d:34,h(O){modelo(O,'e_iglesia',undefined,0,0,0,1)}}};",open(D+'herramientas/godoy.js').read().rstrip()[:-2]+',\n'+open(D+'herramientas/maipu.js').read().rstrip()[:-2]+',\n'+open(D+'herramientas/lujan.js').read().rstrip()[:-2]+',\n'+open(D+'herramientas/guaymallen.js').read().rstrip()[:-2]+',\n'+open(D+'herramientas/lasheras.js').read())
+r("iglesia:{w:28,d:34,h(O){modelo(O,'e_iglesia',undefined,0,0,0,1)}}};",open(D+'herramientas/godoy.js').read().rstrip()[:-2]+',\n'+open(D+'herramientas/maipu.js').read().rstrip()[:-2]+',\n'+open(D+'herramientas/lujan.js').read().rstrip()[:-2]+',\n'+open(D+'herramientas/guaymallen.js').read().rstrip()[:-2]+',\n'+open(D+'herramientas/potrerillos.js').read().rstrip()[:-2].rstrip()+',\n'+open(D+'herramientas/lasheras.js').read())
 r('// ── consultas\n',open(D+'herramientas/guaymallen_vias.js').read()+'// ── consultas\n')
 r('uniform vec4 pz[5]','uniform vec4 pz[6]');r('for(int i=0;i<5;i++)pl=','for(int i=0;i<6;i++)pl=');r('pz:{value:[0,1,2,3,4].map(','pz:{value:[0,1,2,3,4,5].map(')
 r('az:uClima.az,...SOL},\n vertexShader:\'varying vec3 p;','az:uClima.az,ce:{value:.95},...SOL},\n vertexShader:\'varying vec3 p;')
@@ -400,7 +400,7 @@ r("function empezar(m){audio();","function empezar(m){MODOS.circuito.vueltas=pis
 # ── portada propia
 i=s.index('<div id="menu" class="pan" hidden>');j=s.index('<div id="historia" class="pan" hidden>')
 s=s[:i]+'''<div id="menu" class="pan" hidden>
-  <div class="mCab" id="mC"><h1>Mendoza, mapa real</h1><div id="mZ" role="group" aria-label="Zona"></div><p>Prueba con las calles verdaderas. Tu juego no cambia. <a id="osm" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">Mapa: © colaboradores de OpenStreetMap</a></p></div>
+  <div class="mCab" id="mC"><h1>Mendoza, mapa real</h1><div id="mZ" role="group" aria-label="Zona"></div><div id="mS" role="group" aria-label="Parte del departamento" hidden></div><p><span>Prueba con las calles verdaderas. Tu juego no cambia. </span><a id="osm" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">Mapa: © colaboradores de OpenStreetMap</a></p></div>
   <div id="mL"></div>
   <div class="fila"><button class="chip" id="bAuto">Cambiar de auto</button><button class="chip" id="bHora"></button><button class="chip" id="bCal"></button><button class="chip" id="bMan"></button><button class="chip" id="bSon"></button><button class="chip" id="bPel" hidden></button><button class="chip" id="bInst" hidden></button><button class="chip" id="bCre" hidden></button><button id="bHist" hidden></button><button id="bJugar" hidden></button></div>
 </div>
@@ -409,19 +409,19 @@ s=s.replace('</style>','''
 #menu::before{background:none;animation:none}#menu::after{background:linear-gradient(180deg,#0a1719e0,#0a171999 45%,#0a1719e8)}
 #menu .mCab h1{font-size:clamp(30px,11vh,54px);line-height:1;margin:0}#menu .mCab p{margin:4px 0 0;font:500 clamp(15px,4.4vh,19px)/1.2 "Barlow Condensed",sans-serif;color:#dfe8e4}
 #mC{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 12px}#menu #mC h1{font-size:clamp(28px,min(10vh,4.4vw),50px);white-space:nowrap}#mC p{grid-column:1/-1}
-#mZ{display:flex;flex-wrap:wrap;gap:6px}#mZ button{min-height:44px;padding:0 16px;border:0;border-radius:9px;background:#24444a;color:#fff;font:700 clamp(17px,5vh,21px)/1 "Barlow Condensed",sans-serif}#mZ button[aria-pressed=true]{background:var(--y);color:#14242a}
+#mS{display:flex;gap:6px;grid-column:1/-1}#mS[hidden]{display:none}#mC.sub #mS{grid-column:1}#mC.sub p{grid-column:2;margin:0}#mC.sub p span{display:none}#mZ{display:flex;flex-wrap:wrap;gap:6px}#mS button{min-height:44px;padding:0 14px;border:2px solid #4d747a;border-radius:9px;background:#152d32;color:#fff;font:700 clamp(16px,4.6vh,19px)/1 "Barlow Condensed",sans-serif}#mS button[aria-pressed=true]{border-color:var(--y);color:var(--y)}#mZ button{min-height:44px;padding:0 16px;border:0;border-radius:9px;background:#24444a;color:#fff;font:700 clamp(17px,5vh,21px)/1 "Barlow Condensed",sans-serif}#mZ button[aria-pressed=true]{background:var(--y);color:#14242a}
 #mL{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;flex:1;min-height:0;margin:8px 0;touch-action:manipulation}
 #mL button{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:0;padding:8px 6px 9px;border:0;border-radius:12px;background:linear-gradient(180deg,#24444a,#152d32);box-shadow:0 4px 0 #08181b,inset 0 1px 0 #ffffff33;color:#fff;font:inherit;text-align:center}#mL button:active{transform:translateY(3px);box-shadow:0 1px 0 #08181b}
 #mL svg{flex:1;min-height:0;width:100%}#mL b{font:italic 800 clamp(18px,5.6vh,25px)/1 "Barlow Condensed",sans-serif;color:var(--y)}#mL span{font:600 15px/1.1 "Barlow Condensed",sans-serif;color:#dfe8e4}
 #osm{color:#9fd3e8;white-space:nowrap}
 #calle{position:fixed;z-index:3;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:4px 14px;border-radius:5px;background:#123a6b;border:2px solid #fff;color:#fff;font:700 clamp(15px,4.6vh,19px)/1.15 "Barlow Condensed",sans-serif;white-space:nowrap;pointer-events:none}#calle[hidden]{display:none}#calle.la{font-size:clamp(13px,3.6vh,15px);padding:5px 10px}
-@media (orientation:portrait){#menu #mC h1{font-size:min(8.2vw,50px)}#mC{grid-template-columns:minmax(0,1fr)}#mL{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (orientation:portrait){#menu #mC h1{font-size:min(8.2vw,50px)}#mC{grid-template-columns:minmax(0,1fr)}#mC.sub p{grid-column:1}#mL{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>''',1)
 r("function aMenu(p='menu'){","""const HORAS=['tarde','dia','noche'],verHora=()=>{$('bHora').textContent='Hora: '+{tarde:'atardecer',dia:'día',noche:'noche'}[momento]};
-function verMapas(){$('mZ').innerHTML=Object.entries(ZONAS).map(([k,z])=>`<button data-z="${k}" aria-pressed="${z===ZR}">${z.n}</button>`).join('');const e=Math.min(100/RZ.at(-1),104/RX.at(-1)),W=RX.at(-1)*e,q=(x,z)=>[(W-x*e+8).toFixed(1),(RZ.at(-1)*e+8-z*e).toFixed(1)],l=(a,b,c,d)=>`M${q(a,b)}L${q(c,d)}`,H_=RZ.at(-1)*e+16,G_=[],g=(cuadrasR((...a)=>G_.push(l(...a))),G_.join('')),pz=PLAZAS.map(([a,b,c,d])=>{const[x,y]=q(RX[b],RZ[d]),[u,v]=q(RX[a],RZ[c]);return`<rect x="${+x+1}" y="${+y+1}" width="${u-x-2}" height="${v-y-2}" fill="#5d9a55"/>`}).join('');
+function verMapas(){$('mZ').innerHTML=Object.entries(ZONAS).filter(([,z])=>!z.de).map(([k,z])=>`<button data-z="${k}" aria-pressed="${z===ZR||ZR.de===k}">${z.n}</button>`).join('');{const p=ZR.de||Object.keys(ZONAS).find(k=>ZONAS[k]===ZR),h=Object.entries(ZONAS).filter(([,z])=>z.de===p);$('mS').hidden=!h.length;$('mC').classList.toggle('sub',!!h.length);$('mS').innerHTML=h.length?[[p,{...ZONAS[p],n:'Plaza y viñas'}],...h].map(([k,z])=>`<button data-z="${k}" aria-pressed="${ZONAS[k]===ZR}">${z.n}</button>`).join(''):''}const e=Math.min(100/RZ.at(-1),104/RX.at(-1)),W=RX.at(-1)*e,q=(x,z)=>[(W-x*e+8).toFixed(1),(RZ.at(-1)*e+8-z*e).toFixed(1)],l=(a,b,c,d)=>`M${q(a,b)}L${q(c,d)}`,H_=RZ.at(-1)*e+16,G_=[],g=(cuadrasR((...a)=>G_.push(l(...a))),G_.join('')),pz=PLAZAS.map(([a,b,c,d])=>{const[x,y]=q(RX[b],RZ[d]),[u,v]=q(RX[a],RZ[c]);return`<rect x="${+x+1}" y="${+y+1}" width="${u-x-2}" height="${v-y-2}" fill="#5d9a55"/>`}).join('');
   $('mL').innerHTML=ZR.vueltas.map(k=>{const p=PISTAS[k],c=new THREE.CatmullRomCurve3(p.p.map(p=>new V(p[0],0,p[1])),true,'centripetal');return`<button data-k="${k}" aria-label="${p.n}. ${p.d}"><svg viewBox="0 0 ${(W+16).toFixed(0)} ${H_.toFixed(0)}" aria-hidden="true"><path d="${g}" stroke="${p.zona?'#ffd21f':'#9fb3b0'}" stroke-width="${p.zona?2.2:1.6}" fill="none"/>${pz}${p.zona?'':`<path d="M${p.p.map(e=>q(...e)).join('L')}Z" fill="none" stroke="#0a1719" stroke-width="7" stroke-linejoin="round"/><path d="M${p.p.map(e=>q(...e)).join('L')}Z" fill="none" stroke="#ffd21f" stroke-width="4" stroke-linejoin="round"/>`}<circle cx="${q(...ZR.km)[0]}" cy="${q(...ZR.km)[1]}" r="3.4" fill="#ff4b3a" stroke="#fff" stroke-width="1.2"/></svg><b>${p.n}</b><span>${p.zona?'Sin rivales ni policía':(c.getLength()/1000).toFixed(1).replace('.',',')+' km · '+(p.vueltas===1?'1 vuelta':'5 rivales')}</span></button>`}).join('');verHora()}
 $('mL').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;E.cap=null;$('velo').style.opacity=0;ponerPista(k,momento,0,'seco');guardar('pista',k);vuDe='';empezar(PISTAS[k].zona?'fuga':'circuito')};
-$('mZ').onclick=e=>{const z=ZONAS[e.target.closest('button')?.dataset.z];if(!z||z===ZR)return;ponerPista(z.vueltas[0],momento,0,'seco');guardar('pista',pistaId);aMenu()};
+$('mZ').onclick=$('mS').onclick=e=>{const z=ZONAS[e.target.closest('button')?.dataset.z];if(!z||z===ZR)return;ponerPista(z.vueltas[0],momento,0,'seco');guardar('pista',pistaId);aMenu()};
 $('bHora').onclick=()=>{const m=HORAS[(HORAS.indexOf(momento)+1)%3];ponerPista(pistaId,m,0,'seco');guardar('momento',m);aMenu()};$('bAuto').onclick=()=>pantalla('garaje');
 function aMenu(p='menu'){$('calle').hidden=true;$('calle').textContent='';if(p==='pistas'||p==='sModo'||p==='menu'){p='menu';verMapas()}""")
 r('data-a="pistas" aria-label="Volver"','data-a="menu" aria-label="Volver"')
@@ -430,29 +430,34 @@ r("const q=LUG[0],mod=i=>","const q=pistaId==='plazas'||pistaId==='gcgrande'||pi
 r("window.__juego={","window.__juego={get TAX(){return TAX},calleDe,enReal,hayTramo,get ZR(){return ZR},get RX(){return RX},get RZ(){return RZ},get PLAZAS(){return PLAZAS},aMenu,")
 # ── Las Heras: la alta montaña de verdad (relieve real, sin cuadrícula) ──
 LECHO="TEX.lecho??=(()=>{const t=lienzo(1024,1024,(c,w)=>{c.fillStyle='#857a6e';c.fillRect(0,0,w,w);for(let k=0;k<9000;k++){const x=rnd()*w,y=rnd()*w,q=rnd(),e=1.2+q**7*22,g=rnd()*3,v=.70+rnd()*.42,p=[[146,136,126],[128,122,118],[156,136,124],[112,108,106],[168,158,146]][Math.floor(rnd()*5)];for(const u of[0,x<40?w:x>w-40?-w:0])for(const s of[0,y<40?w:y>w-40?-w:0]){c.fillStyle='rgba(48,42,38,.38)';c.beginPath();c.ellipse(x+u+e*.22,y+s+e*.28,e,e*.72,g,0,7);c.fill();c.fillStyle=`rgb(${p.map(z=>Math.min(255,z*v)|0)})`;c.beginPath();c.ellipse(x+u,y+s,e,e*.72,g,0,7);c.fill()}}});t.wrapS=t.wrapT=THREE.RepeatWrapping;return t})()"
-r("let entorno=null,fzAmb=1,climaA=null;function armarPista(","const texLecho=()=>"+LECHO+";\n"+open(D+'herramientas/sierra.js').read()+"\nlet entorno=null,fzAmb=1,climaA=null;function armarPista(")
+r("let entorno=null,fzAmb=1,climaA=null;function armarPista(","const texLecho=()=>"+LECHO+";\n"+open(D+'herramientas/sierra.js').read()+open(D+'herramientas/potrerillos_sierra.js').read()+"\nlet entorno=null,fzAmb=1,climaA=null;function armarPista(")
 r("usarZona(ZONAS.centro);\n","""usarZona(ZONAS.centro);
 ZONAS.lasheras={id:5,n:'Las Heras',sierra:1,vueltas:['lhruta','lhhorcones','lhtunel','lhpaseo'],ini:[0,0,0],km:[0,0]};
+ZONAS.potrerillos={id:7,de:'lujan',n:'Potrerillos',sierra:1,vueltas:['podique','porulos','popueblo','popaseo'],ini:[0,0,0],km:[0,0]};
 let ANDES=null,SI=null;{const g={...PISTAS.cornisa,seca:1,pie:'tierra',arbol:'coiron',clima:'seco',mojado:.15,dens:.0013,suelo:0x8d8072,muro:0xa39c92,farol:[9e9,0,0,0],tinte:null,vueltas:1,p:[[0,0],[60,0],[60,60],[0,60]]};
   PISTAS.lhruta={...g,sierra:'ruta',n:'La ruta 7',d:'De Puente del Inca a la laguna del Aconcagua y a Las Cuevas, y vuelta por las vías del Trasandino.'};
   PISTAS.lhtunel={...g,sierra:'cristo',n:'El túnel y el Cristo',d:'Cruza a Chile por el túnel, sube al Cristo Redentor y baja por los caracoles.'};
   PISTAS.lhhorcones={...g,sierra:'horcones',n:'La laguna del Aconcagua',d:'De Puente del Inca a la Laguna de Horcones, con el Aconcagua de frente.'};
-  PISTAS.lhpaseo={...PISTAS.lhruta,solo:1,n:'Paseo por la ruta',d:'La ruta 7 tranquilo, sin rivales.'}}
+  PISTAS.lhpaseo={...PISTAS.lhruta,solo:1,n:'Paseo por la ruta',d:'La ruta 7 tranquilo, sin rivales.'};
+  const h={...g,zr:'potrerillos',dens:.00105,suelo:0x9a7f66};PISTAS.podique={...h,sierra:'dique',n:'La vuelta al dique',d:'Perilago, el paredón por arriba, la costa norte de ripio y la ruta 7.'};
+  PISTAS.porulos={...h,sierra:'rulos',vueltas:2,n:'Los rulos de Cacheuta',d:'El paredón, el túnel, los rulos de la ruta 82 y el puente de Cacheuta.'};
+  PISTAS.popueblo={...h,sierra:'pueblo',vueltas:2,n:'La villa y la ruta 7',d:'El Gran Hotel, el perilago y la ruta 7 con el Cordón del Plata de frente.'};
+  PISTAS.popaseo={...PISTAS.podique,solo:1,n:'Paseo por el dique',d:'La vuelta entera al dique, tranquilo y sin rivales.'}}
 """)
-r("LEER_('mapa-real/plazas.bin?v=3','p_jinete')]));","LEER_('mapa-real/plazas.bin?v=3','p_jinete')]));\nANDES=leerAndes(await traerBin('mapa-real/andes.bin?v=4','ruta'));for(const k of ZONAS.lasheras.vueltas)PISTAS[k].p=ANDES[PISTAS[k].sierra].p;")
+r("LEER_('mapa-real/plazas.bin?v=3','p_jinete')]));","LEER_('mapa-real/plazas.bin?v=3','p_jinete')]));\nANDES={...leerAndes(await traerBin('mapa-real/andes.bin?v=4','ruta')),...leerAndes(await traerBin('mapa-real/potrerillos.bin?v=1','dique'))};for(const k of[...ZONAS.lasheras.vueltas,...ZONAS.potrerillos.vueltas])PISTAS[k].p=ANDES[PISTAS[k].sierra].p;")
 r("if(pista.real)relF=enReal;hs=P.map(q=>relF(q.x,q.z));","if(pista.real)relF=enReal;SI=pista.sierra?ANDES[pista.sierra]:null;if(SI)relF=alturaS;hs=SI?P.map((_,i)=>hzS(i/N)):P.map(q=>relF(q.x,q.z));")
 r("function yDe(x,z,sinSalto){if(pista.real)return enReal(x,z);","function yDe(x,z,sinSalto){if(pista.real)return enReal(x,z);if(SI)return yDeS(x,z);")
-r("LX=RX;LZ=RZ}semilla=7;","LX=RX;LZ=RZ}else if(pista.sierra)ZR=ZONAS.lasheras;cielo.renderOrder=0;semilla=7;")
+r("LX=RX;LZ=RZ}semilla=7;","LX=RX;LZ=RZ}else if(pista.sierra)ZR=ZONAS[pista.zr||'lasheras'];cielo.renderOrder=0;semilla=7;")
 r("an=q.tipo==='cornisa'||q.agua?9:28;","an=q.sierra?7:q.tipo==='cornisa'||q.agua?9:28;")
 r("suelo.add(new THREE.Mesh(cinta(-ANCHO,0,ANCHO,0,16),matCalle));","if(q.sierra)calleS();else suelo.add(new THREE.Mesh(cinta(-ANCHO,0,ANCHO,0,16),matCalle));")
 r("if(q.tipo==='cornisa')cornisa();","if(q.sierra)sierra();else if(q.tipo==='cornisa')cornisa();")
 r("const M=E.M={...MODOS[m]};","const M=E.M={...MODOS[m]};if(pista.solo){M.riv=0;M.solo=1;M.poli=0}if(pista.sierra)M.poli=0;")
 r("function calleDe(x,z,h){","function calleDe(x,z,h){if(SI)return nomS();if(!pista.real)return'';")
-r("""${z.n}</button>`).join('');const e=Math.min(""","""${z.n}</button>`).join('');if(ZR.sierra){mapaS();verHora();return}const e=Math.min(""")
+r("""${z.n}</button>`).join(''):''}const e=Math.min(""","""${z.n}</button>`).join(''):''}if(ZR.sierra){mapaS();verHora();return}const e=Math.min(""")
 r("pistaId==='lujparque'?null","pistaId==='lujparque'||SI?null")
 r(":[mues(fin,[0,1.5,2.7,3.6])];",":SI?[mues(tomaS(),[0,1.6,2.9,3.6]),mues(fin,[0,1.3,2.3,3.2])]:[mues(fin,[0,1.5,2.7,3.6])];")
 r("let m=1e12,b=0;const x=x0+i*10+5,z=z0+j*10+5;for(let k=0;k<N;k+=3)","let m=1e12,b=0;const x=x0+i*10+5,z=z0+j*10+5;if(SI&&!SI.tunel&&distG(SI.cerca,x,z)>70)continue;for(let k=0;k<N;k+=3)")
-r("for(let f=0;f<nf;f++){const g=cinta(","if(q.sierra)trozos(0,N,(a,b)=>suelo.add(new THREE.Mesh(cinta(l*ANCHO,.02,l*(ANCHO+an),.02,6,a,b),mAndes)));else for(let f=0;f<nf;f++){const g=cinta(")
+r("for(let f=0;f<nf;f++){const g=cinta(","if(q.sierra)bordeS(l,an);else for(let f=0;f<nf;f++){const g=cinta(")
 # en la montaña, guardarraíl de chapa en vez de muro
 r("for(const[a,b]of tramos(l*(ANCHO+.05),ANAT+.5))mundo.add(","if(q.sierra)barandaS(l);else for(const[a,b]of tramos(l*(ANCHO+.05),ANAT+.5))mundo.add(")
 # el espejo no tapa el Aconcagua mientras se sube por el parque
