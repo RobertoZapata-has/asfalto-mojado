@@ -28,7 +28,7 @@ const ZONAS={centro:{id:1,n:'Centro',X:[0,125,243.8,364.9,489.6,613.2,733.7,853.
   NX:['Florencio Sánchez','Figueroa Alcorta','Bernardo Ortiz','Sargento Cabral','Balcarce','Perito Moreno','Colón','Las Heras','Av. San Martín'],NZ:['Álvarez Thomas','Bouchard','Urquiza','Azopardo','Rivadavia','Monteagudo','De la Rosa'],
   // hay calles que cambian de nombre al cruzar Rivadavia o Perito Moreno
   nom:(h,k,q)=>h?q>=5&&({0:'Leguizamón',1:'Güemes',3:'Lavalle'})[k]:q>=4&&({2:'Mitre',5:'Antonio Tomba',6:'Belgrano'})[k],vueltas:['gcplaza','gcparque','gcgrande','gcpaseo'],
-  OB:[['gciglesia',484,403,Math.PI,470,498,351,404],['gccine',554,499,Math.PI/2,553,595,485,513],['gcmuni',318,536,Math.PI,295,341,500,537]],canal:[209,328,754,768]}};
+  OB:[['gciglesia',484,403,Math.PI,470,498,351,404],['gccine',554,499,Math.PI/2,553,595,485,513],['gcmuni',396,499,-Math.PI/2,359,397,476,522]],canal:[209,328,754,768]}};
 let ZR=ZONAS.centro,{X:RX,Z:RZ,PZ:PLAZAS}=ZR;
 const usarZona=z=>{ZR=z;RX=z.X;RZ=z.Z;PLAZAS=z.PZ},enPlazaR=(x,z)=>PLAZAS.find(p=>x>RX[p[0]]&&x<RX[p[1]]&&z>RZ[p[2]]&&z<RZ[p[3]]),
   hayTramo=(h,k,q)=>q>=0&&k>=0&&k<(h?RZ:RX).length&&q<(h?RX:RZ).length-1&&!ZR.sin(h,k,q)&&!enPlazaR(h?(RX[q]+RX[q+1])/2:RX[k],h?RZ[k]:(RZ[q]+RZ[q+1])/2),
