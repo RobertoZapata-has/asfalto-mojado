@@ -440,11 +440,11 @@ let ANDES=null,SI=null;{const g={...PISTAS.cornisa,seca:1,pie:'tierra',arbol:'co
   PISTAS.lhhorcones={...g,sierra:'horcones',n:'La laguna del Aconcagua',d:'De Puente del Inca a la Laguna de Horcones, con el Aconcagua de frente.'};
   PISTAS.lhpaseo={...PISTAS.lhruta,solo:1,n:'Paseo por la ruta',d:'La ruta 7 tranquilo, sin rivales.'};
   const h={...g,zr:'potrerillos',dens:.00105,suelo:0x9a7f66};PISTAS.podique={...h,sierra:'dique',n:'La vuelta al dique',d:'Perilago, el paredón por arriba, la costa norte de ripio y la ruta 7.'};
-  PISTAS.porulos={...h,sierra:'rulos',vueltas:2,n:'Los rulos de Cacheuta',d:'El paredón, el túnel, los rulos de la ruta 82 y el puente de Cacheuta.'};
+  PISTAS.porulos={...h,sierra:'rulos',vueltas:2,n:'Los rulos de Cacheuta',d:'Los rulos de la ruta 82 de subida, el túnel que sale al lago, el paredón y el puente de Cacheuta.'};
   PISTAS.popueblo={...h,sierra:'pueblo',vueltas:2,n:'La villa y la ruta 7',d:'El Gran Hotel, el perilago y la ruta 7 con el Cordón del Plata de frente.'};
   PISTAS.popaseo={...PISTAS.podique,solo:1,n:'Paseo por el dique',d:'La vuelta entera al dique, tranquilo y sin rivales.'}}
 """)
-r("LEER_('mapa-real/plazas.bin?v=3','p_jinete')]));","LEER_('mapa-real/plazas.bin?v=3','p_jinete')]));\nANDES={...leerAndes(await traerBin('mapa-real/andes.bin?v=4','ruta')),...leerAndes(await traerBin('mapa-real/potrerillos.bin?v=1','dique'))};for(const k of[...ZONAS.lasheras.vueltas,...ZONAS.potrerillos.vueltas])PISTAS[k].p=ANDES[PISTAS[k].sierra].p;")
+r("LEER_('mapa-real/plazas.bin?v=3','p_jinete')]));","LEER_('mapa-real/plazas.bin?v=3','p_jinete')]));\nANDES={...leerAndes(await traerBin('mapa-real/andes.bin?v=4','ruta')),...leerAndes(await traerBin('mapa-real/potrerillos.bin?v=2','dique'))};for(const k of[...ZONAS.lasheras.vueltas,...ZONAS.potrerillos.vueltas])PISTAS[k].p=ANDES[PISTAS[k].sierra].p;")
 r("if(pista.real)relF=enReal;hs=P.map(q=>relF(q.x,q.z));","if(pista.real)relF=enReal;SI=pista.sierra?ANDES[pista.sierra]:null;if(SI)relF=alturaS;hs=SI?P.map((_,i)=>hzS(i/N)):P.map(q=>relF(q.x,q.z));")
 r("function yDe(x,z,sinSalto){if(pista.real)return enReal(x,z);","function yDe(x,z,sinSalto){if(pista.real)return enReal(x,z);if(SI)return yDeS(x,z);")
 r("LX=RX;LZ=RZ}semilla=7;","LX=RX;LZ=RZ}else if(pista.sierra)ZR=ZONAS[pista.zr||'lasheras'];cielo.renderOrder=0;semilla=7;")
@@ -458,11 +458,12 @@ r("pistaId==='lujparque'?null","pistaId==='lujparque'||SI?null")
 r(":[mues(fin,[0,1.5,2.7,3.6])];",":SI?[mues(tomaS(),[0,1.6,2.9,3.6]),mues(fin,[0,1.3,2.3,3.2])]:[mues(fin,[0,1.5,2.7,3.6])];")
 r("let m=1e12,b=0;const x=x0+i*10+5,z=z0+j*10+5;for(let k=0;k<N;k+=3)","let m=1e12,b=0;const x=x0+i*10+5,z=z0+j*10+5;if(SI&&!SI.tunel&&distG(SI.cerca,x,z)>70)continue;for(let k=0;k<N;k+=3)")
 r("for(let f=0;f<nf;f++){const g=cinta(","if(q.sierra)bordeS(l,an);else for(let f=0;f<nf;f++){const g=cinta(")
+r("  if(j){const n=Math.ceil(dt/.017);","  if(j){if(E.estado==='corre'||E.estado==='cuenta'||E.estado==='fin')rejas(dt);const n=Math.ceil(dt/.017);")
 # en la montaña, guardarraíl de chapa en vez de muro
 r("for(const[a,b]of tramos(l*(ANCHO+.05),ANAT+.5))mundo.add(","if(q.sierra)barandaS(l);else for(const[a,b]of tramos(l*(ANCHO+.05),ANAT+.5))mundo.add(")
 # el espejo no tapa el Aconcagua mientras se sube por el parque
 r("e.classList.toggle('la',c.length>22)}","e.classList.toggle('la',c.length>22);const v=/^(Parque|Laguna)/.test(c);if($('retro').hidden!==v){$('retro').hidden=v;retR=null}}")
 r("#osm{color:","#retro[hidden]{display:none}#osm{color:")
-r("window.__juego={","window.__juego={yDe,pisoDe,mundo,suelo,get hs(){return hs},get SI(){return SI},alturaS,distG,enTunel,get tunel(){return tunel},")
+r("window.__juego={","window.__juego={yDe,get REJAS(){return REJAS},pisoDe,mundo,suelo,get hs(){return hs},get SI(){return SI},alturaS,distG,enTunel,get tunel(){return tunel},")
 s=s.replace("&&enPan==='menu'&&++quieta%40)return;",")") if 0 else s.replace("E.estado==='menu'&&enPan==='menu'&&++quieta%40","false")
 open(D+'mapa-real/index.html','w').write(s);print(len(s))

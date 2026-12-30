@@ -26,12 +26,12 @@ out={};pay=b''
 def mete(a):
     global pay;o=len(pay);b=a.tobytes();b+=b'\0'*(-len(b)%4);pay+=b;return o
 cI,cD=D['crI'],D['crD'];Lr=np.linalg.norm(cD-cI);u_=(cD-cI)/Lr;v_=np.array([-u_[1],u_[0]])
-LUG={k:met(*q) for k,q in dict(nautico=(-32.9674,-69.1868),hotel=(-32.9606,-69.1925),villa=(-32.9614,-69.1974),cacheuta=(-33.0133,-69.1196),plata=(-33.0075,-69.455)).items()};LUG['presa']=(cI+cD)/2;LUG['torre']=cD+np.array([40.,-10.])
-CFG={'dique':(.30,.10,130,1430,26,(-318,-1375)),'rulos':(.55,.15,130,1430,26,tuple(cI+(cD-cI)*.18)),'pueblo':(.75,.09,130,2400,34,(2300,1850))}
-TUN=[np.array([-2586.,-1912.]),np.array([-2884.,-2140.])]
+TUN=[np.array([-2884.,-2140.]),np.array([-2586.,-1912.])]
+LUG={k:met(*q) for k,q in dict(nautico=(-32.9674,-69.1868),hotel=(-32.9606,-69.1925),villa=(-32.9614,-69.1974),cacheuta=(-33.0133,-69.1196),plata=(-33.0075,-69.455)).items()};LUG['presa']=(cI+cD)/2;LUG['torre']=cD+np.array([40.,-10.]);g_=radians(17);w_=(TUN[1]-TUN[0])/np.linalg.norm(TUN[1]-TUN[0]);LUG['submarino']=TUN[1]+570*np.array([w_[0]*cos(g_)-w_[1]*sin(g_),w_[0]*sin(g_)+w_[1]*cos(g_)]);LUG['embudo']=np.array([-3290.,-1635.])
+CFG={'dique':(.30,.10,130,1430,26,(-318,-1375)),'rulos':(.55,.15,130,1430,26,(-3905,-3330)),'pueblo':(.75,.09,130,2400,34,(2300,1850))}
 for n,(E,g,mar,ml,cl,ini) in CFG.items():
-    P=remu(D[n]*E,2);i0=np.linalg.norm(P-np.array(ini)*E,axis=1).argmin();P=np.roll(P,-i0,0);M=len(P);y=alt(P[:,0],P[:,1],E);nv=NIV*E
-    if n=='rulos':a_=np.linalg.norm(P-cD*E,axis=1).argmin();b_=np.linalg.norm(P-TUN[0]*E,axis=1).argmin();arr=np.zeros(M,bool);arr[a_:b_]=1
+    P=remu((D[n][::-1] if n=='rulos' else D[n])*E,2);i0=np.linalg.norm(P-np.array(ini)*E,axis=1).argmin();P=np.roll(P,-i0,0);M=len(P);y=alt(P[:,0],P[:,1],E);nv=NIV*E
+    if n=='rulos':a_=np.linalg.norm(P-cI*E,axis=1).argmin();b_=np.linalg.norm(P-TUN[1]*E,axis=1).argmin();arr=np.zeros(M,bool);arr[b_:a_]=1
     else:arr=np.ones(M,bool)
     y=np.where(arr,np.maximum(y,nv+3.2),y);t=(P-cI*E)@u_;l=np.abs((P-cI*E)@v_);co=(t>-6)&(t<Lr*E+6)&(l<9) if n!='pueblo' else np.zeros(M,bool);y[co]=CORO*E;tn=None
     if n=='rulos':
@@ -81,7 +81,7 @@ for n,(E,g,mar,ml,cl,ini) in CFG.items():
     if n=='dique':
         # de ripio: toda la costa norte, del puente al paredón
         a=np.linalg.norm(P-cI*E,axis=1).argmin();e['rip']=[[(int(a)+30)/M,(ip-12)/M]]
-    if n=='rulos':e['tunel']=[tn[0]/M,tn[1]/M];a=np.linalg.norm(P-np.array([-3700.,-2700])*E,axis=1);a=int(np.linalg.norm(P-cI*E,axis=1).argmin());e['rip']=[[(ip+14)/M,(a-30)%M/M]]
+    if n=='rulos':e['tunel']=[tn[0]/M,tn[1]/M];a=int(np.linalg.norm(P-cI*E,axis=1).argmin());e['rip']=[[(a+30)/M,(ip-14)/M]]
     if rio is not None:e['rio']=[[round(float(a),1),round(float(b),1),0] for a,b in rio-ce];e['ptes']=[round((ip-13)/M,5),round((ip+13)/M,5)]
     if n!='pueblo':e['presa']=[[round(float(v),1) for v in cI*E-ce],[round(float(v),1) for v in cD*E-ce],round(CORO*E-base,2)]
     e['lug']={k:[round(float(v),1) for v in q*E-ce] for k,q in LUG.items()}
