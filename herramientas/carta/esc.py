@@ -1,6 +1,6 @@
 import bpy,sys,math,random
 from mathutils import Vector
-D='/tmp/bl/';que,W,SP=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]);random.seed(3)
+D='/tmp/bl/';que,W,SP=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]);HO=int(sys.argv[4]) if len(sys.argv)>4 else 0;random.seed(3)
 bpy.ops.wm.read_factory_settings(use_empty=True);S=bpy.context.scene;S.render.engine='CYCLES';S.cycles.samples=SP;S.cycles.use_denoising=True;S.cycles.max_bounces=5;S.render.resolution_x=S.render.resolution_y=W;S.view_settings.view_transform='AgX';S.view_settings.look='AgX - Medium High Contrast';S.render.image_settings.file_format='PNG'
 def im(f,nc=False):
     i=bpy.data.images.load(D+f);
@@ -41,20 +41,24 @@ def tornillo(x,y,a,l=.7,r=.07):
         bpy.ops.mesh.primitive_torus_add(major_radius=r,minor_radius=.011,major_segments=24,minor_segments=6,location=(-l/2+.13+k*.045,0,0),rotation=(0,math.pi/2,0));o=bpy.context.object;o.parent=e;o.data.materials.append(hie)
 if que=='carta':
     mm=mat('mapa',tex='mapa.png',ro=.8)
-    hoja('mapa',4.6,5.6,60,60,lambda x,y:.03+.05*abs(math.sin((x/4.6+.5)*3*math.pi))+.03*abs(math.cos(y*.56)),mm,(-2.3,1.9,.02),13)
+    if HO==0:hoja('mapa',4.6,5.6,60,60,lambda x,y:.03+.05*abs(math.sin((x/4.6+.5)*3*math.pi))+.03*abs(math.cos(y*.56)),mm,(-2.3,1.9,.02),13)
     PL=4.7*1560/2100
     def dob(x,y):
         z=.10+.13*abs(x-.1)/2.35+.09*abs(y+.05)/1.7;z-=.05*math.exp(-(x-.1)**2/.02)+.04*math.exp(-(y+.05)**2/.02);c=max(0,(x/2.35+y/1.75)-1.35);return z+c*c*1.9+.012*math.sin(x*3.1+y*2.3)
-    hoja('hoja',4.7,PL,150,110,dob,mat('hoja',tex='hoja.png',ro=.82,alpha=True),(.12,-.05,.04),-3.5)
-    # la llave del Tupungato, con su llavero de cuero
-    bpy.ops.object.empty_add(location=(-.72,-1.16,.27),rotation=(0,0,math.radians(-9)));K=bpy.context.object;K.scale=(.82,)*3
-    def P(o,m):o.parent=K;o.data.materials.append(m);return suav(o,.012)
-    bpy.ops.mesh.primitive_cylinder_add(vertices=48,radius=.36,depth=.09,location=(0,0,0));a=bpy.context.object;a.scale=(1,.86,1)
-    bpy.ops.mesh.primitive_cylinder_add(vertices=32,radius=.10,depth=1,location=(-.21,0,0));h=bpy.context.object;h.hide_render=True;h.parent=K;d=a.modifiers.new('d','BOOLEAN');d.object=h;P(a,osc)
-    bpy.ops.mesh.primitive_cube_add(size=1,location=(.78,0,0));a=bpy.context.object;a.scale=(.98,.17,.05);P(a,hie)
-    for k in range(7):bpy.ops.mesh.primitive_cube_add(size=1,location=(.55+k*.10,.10,0));a=bpy.context.object;a.scale=(.075,random.uniform(.04,.13),.05);P(a,hie)
-    bpy.ops.mesh.primitive_torus_add(major_radius=.27,minor_radius=.02,location=(-.45,0,.02),rotation=(.12,.1,0));P(bpy.context.object,hie)
-    bpy.ops.mesh.primitive_cube_add(size=1,location=(-1.05,.10,0));a=bpy.context.object;a.scale=(.85,.40,.06);a.rotation_euler=(0,0,-.16);P(a,cue).modifiers['b'].width=.05
+    hoja('hoja',4.7,PL,150,110,dob,mat('hoja',tex=f'hoja_{HO}.png',ro=.82,alpha=True),(.12,-.05,.04),-3.5)
+    lat=mat('laton',(.55,.33,.10),.36,1)
+    for (KX,KY,KA,VI) in ([(-1.25,-1.10,-14,0),(.30,-1.42,24,1)] if HO==0 else []):
+        # la llave del Tupungato, con su llavero de cuero
+        bpy.ops.object.empty_add(location=(KX,KY,.27 if VI else .40),rotation=(0,0,math.radians(KA)));K=bpy.context.object;K.scale=(.62,)*3
+        def P(o,m):o.parent=K;o.data.materials.append(m);return suav(o,.012)
+        bpy.ops.mesh.primitive_cylinder_add(vertices=48,radius=.36,depth=.09,location=(0,0,0));a=bpy.context.object;a.scale=(1,.86,1)
+        bpy.ops.mesh.primitive_cylinder_add(vertices=32,radius=.10,depth=1,location=(-.21,0,0));h=bpy.context.object;h.hide_render=True;h.parent=K;d=a.modifiers.new('d','BOOLEAN');d.object=h;P(a,lat if VI else osc)
+        bpy.ops.mesh.primitive_cube_add(size=1,location=(.78,0,0));a=bpy.context.object;a.scale=(.98,.17,.05);P(a,lat if VI else hie)
+        for k in range(7):bpy.ops.mesh.primitive_cube_add(size=1,location=(.55+k*.10,.10,0));a=bpy.context.object;a.scale=(.075,random.uniform(.04,.13),.05);P(a,lat if VI else hie)
+        bpy.ops.mesh.primitive_torus_add(major_radius=.27,minor_radius=.02,location=(-.45,0,.02),rotation=(.12,.1,0));P(bpy.context.object,hie)
+        
+        if VI:continue
+        bpy.ops.mesh.primitive_cube_add(size=1,location=(-1.05,.10,0));a=bpy.context.object;a.scale=(.85,.40,.06);a.rotation_euler=(0,0,-.16);P(a,cue).modifiers['b'].width=.05
     tuerca(-2.35,-2.0);tuerca(-2.0,-2.3,.13);tornillo(2.95,.7,1.9)
 else:
     AN=4.6;AL=AN*680/2000
@@ -81,4 +85,4 @@ if not que.startswith('m_'):
 w=bpy.data.worlds.new('w');S.world=w;w.use_nodes=True;w.node_tree.nodes['Background'].inputs[0].default_value=(.02,.03,.035,1) if not que.startswith('m_') else (0,0,0,1)
 if que.startswith('m_'):bpy.data.objects['banco'].hide_render=True;[setattr(o,'hide_render',True) for o in S.objects if o.name!='chapa']
 c=bpy.data.cameras.new('c');c.lens=62;o=bpy.data.objects.new('c',c);S.collection.objects.link(o);o.location=(0,-2.2,14.4);o.rotation_euler=(Vector((0,-.05,0))-o.location).to_track_quat('-Z','Y').to_euler();S.camera=o
-S.render.filepath=D+f'r_{que}.png';bpy.ops.render.render(write_still=True)
+S.render.filepath=D+f'r_{que}{HO or ''}.png';bpy.ops.render.render(write_still=True)

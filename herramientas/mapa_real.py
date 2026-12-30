@@ -101,7 +101,7 @@ r('function atajos(){if(!ATS.length)return;','function atajos(){if(!ATS.length||
 s=s.replace("PISTAS[leer('pista','centro')]?leer('pista','centro'):'centro'","PISTAS[leer('pista','km0')]?leer('pista','km0'):'km0'")
 r("pistaId=id;momento=m;pista=ambiente(id,m,cl);","pistaId=id;momento=m;pista=ambiente(id,m,cl);if(pista.real){usarZona(pista.real);LX=RX;LZ=RZ}")
 r("function levantar(){ubicarDique();","const enReal=(x,z)=>(x*ZR.sx-z*ZR.sz);// la pendiente real: baja hacia el este y hacia el norte\nfunction levantar(){ubicarDique();")
-r("hs=P.map(q=>relF(q.x,q.z));\n","if(pista.real)relF=enReal;hs=P.map(q=>relF(q.x,q.z));\n")
+r("hs=P.map(q=>relF(q.x,q.z));if(PR)","if(pista.real)relF=enReal;hs=P.map(q=>relF(q.x,q.z));if(PR)")
 r("function yDe(x,z,sinSalto){","function yDe(x,z,sinSalto){if(pista.real)return enReal(x,z);")
 r("const pisoDe=a=>a.at?","const pisoDe=a=>pista.real?enReal(a.x,a.z)+(a.at?.05:0):a.at?")
 r("cuestaDe=a=>{if(!a.at)return cuesta(a.s);","cuestaDe=a=>{if(!a.at&&!(ZO&&pista.real))return cuesta(a.s);")

@@ -8,7 +8,7 @@ const est=async(nom,o,R2)=>{R=R2||'/home/claude/asfalto-mojado';const c=await b.
  if(e==='ANDA'){await p.waitForTimeout(400)}if(e!=='ANDA'||er.length)mal++;console.log(e==='ANDA'&&!er.length?'ok':'MAL',nom,er[0]||'');await c.close()};let mal=0;
 await est('v33 con dunas (debe fallar)',{pista:'dunas'},'/tmp/v33');mal=0;
 const src=fs.readFileSync(R+'/index.html','utf8');
-const pistas=['centro','industria','vinas','cornisa','dunas','godoy','platanos','olivos','embalse','manzano','volcan','diamante','monte','atuel','llano','payunia','final','zcentro','zvinas','zmonte'];
+const pistas=['centro','industria','vinas','cornisa','dunas','godoy','platanos','olivos','embalse','potrerillos','manzano','volcan','diamante','monte','atuel','llano','payunia','final','zcentro','zvinas','zmonte'];
 const todos=['centella','remate','dona','lancha','cajon','cumbre','guanaco','rapido','surco','chivo','sombra'],T={ala:'gt',trom:'split',capo:'soplador',techo:'luces',lado:'canos',llan:'malla',llc:'#ff0000',alt:'bajo',neon:'#00ff00',vid:'#113355'},tuneo=Object.fromEntries([...todos,'zaino','cupe','tc90'].map(k=>[k,T]));
 const au=['cupe','cerro','fogata','zaino','tc90',...todos];let i=0;
 for(const k of pistas){await est('pista '+k,{pista:k,auto:au[i%au.length],autos:todos,zaino:1,hist:i%19,tuneo:i%2?tuneo:{},momento:['noche','tarde','dia'][i%3],climaP:['azar','seco','lluvia','nieve'][i%4],calidad:i%3,vista:i%3,modo:['circuito','elim','sprint','derrape','fuga','crono','radar'][i%7],peli:i%2,mando:['botones','costados','giro'][i%3],nivel:['facil','medio','dificil'][i%3],sonido:i%3});i++}

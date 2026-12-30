@@ -35,7 +35,7 @@ seis autos originales modelados en Blender (Tupungato, Viento Blanco, Chango, Pu
 - Cada departamento es un territorio (`TERR`): cuatro retos dan bolsa y, al juntar lo que se pide, se abre el duelo con el jefe. `MANAS` dice cómo corre cada uno, `PAGA` cuánto da cada reto y `PRECIO` cuánto sale cada pieza, en petrom.
 - Los atajos (`ATAJOS`) van por número de nodo: si se cambia el trazado de una pista, hay que volver a calcularlos.
 - La hora y el clima salen al azar (`sorteo`): en Carrera libre se pueden fijar, y en la historia cambian cada vez que se corre un reto. `ambiente()` arma cada combinación.
-- La carta del Zurdo y las patentes (`tex/carta`, `tex/chapa`, `tex/let_*`) se modelaron en Blender con `herramientas/carta`.
+- Las dos cartas del Zurdo y la patente (`tex/carta`, `tex/carta2`, `tex/chapa`) se modelaron en Blender con `herramientas/carta`.
 - La historia está en `CAPS` (capítulos, diálogos y objetivos), `PROLOGO` y `PRONTO`. El garaje sale de `herramientas/garaje.py`.
 
 Límites departamentales: [mgaitan/departamentos_argentina](https://github.com/mgaitan/departamentos_argentina), con datos del Instituto Geográfico Nacional.
@@ -82,3 +82,10 @@ Límites departamentales: [mgaitan/departamentos_argentina](https://github.com/m
 ## Versión 37: Fiat 147, Sierra y Fuego
 - La Centella de Chispa es un Fiat 147; el Turco corre con un Sierra (Cerro Negro) y La Negra con una Fuego (Fogata). Los dos últimos también están en el garaje.
 - `herramientas/ajenos2.py` los adapta. El Fuego original tiene 2,2 millones de triángulos: en `modelos/` queda la versión reducida.
+
+## Versión 41: la historia de los testigos
+- Las patentes ya no forman una frase: cada jefe cuenta qué vio la noche de la carrera arreglada (`dicho` en `CAPS`), y se puede releer en el mapa.
+- `INTER` son los dos momentos entre capítulos: seguir a la Sombra en el cañón (después de San Rafael) y volver a Luján a buscar el Zaino en el galpón de Potrerillos (después de Malargüe). Lo que ya se hizo se guarda en `inter`.
+- El Zaino no aparece en el garaje hasta el galpón, y el duelo de La Paz se corre solo con él (`soloZaino`).
+- Pista `potrerillos`: la costa sale del contorno real del embalse (OpenStreetMap), achicado; `adentro` deja el agua del lado de adentro y `presa()` arma la presa. La costa norte en la realidad no tiene ruta.
+- Cinemáticas que faltan: `sombra` y `galpon`. Mientras no esté `galpon`, se usa `premio`.

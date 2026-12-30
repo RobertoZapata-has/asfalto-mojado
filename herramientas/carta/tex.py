@@ -45,7 +45,7 @@ for x,yq,s in[]: # dedo con grasa
     d=np.hypot((xx-x)/1,(yy-yq)/1.35);p*=(1-.38*np.exp(-(d/s)**4)*(.55+.45*np.sin(d*.42+ruido(PW,PH,90,2)*5)))[:,:,None]
 FT=sys.argv[1] if len(sys.argv)>1 else 'nothing-you-could-do.ttf';TM=int(sys.argv[2]) if len(sys.argv)>2 else 118
 asc=ImageFont.truetype(D+FT,TM).getmetrics()[0]
-t=mano('Dieciocho departamentos,\ndieciocho patentes.\nCuando las tengas todas,\nvas a saber dónde estoy.',FT,TM,PW,PH,(255,Y0-asc+4),I,-.008,3,2)
+t=mano((['Dieciocho departamentos,\ndieciocho testigos. Que cada\nuno te cuente lo que vio.\nLa otra llave, a su tiempo.','Si estás leyendo esto, ya sabés\nla verdad. El freno lo dejé como\nestaba: sacale fotos antes de\narreglarlo. Después, corré.'][int(sys.argv[3])]),FT,TM,PW,PH,(255,Y0-asc+4),I,-.008,3,2)
 z=mano('Z',FT,520,PW,PH,(1500,Y0+3*I+470-int(ImageFont.truetype(D+FT,520).getmetrics()[0])),0,0,5,3);cv2.ellipse(z,(1640,1475),(270,24),-5,172,350,1,8,cv2.LINE_AA)
 ti=np.maximum(t,z);ti=np.clip(ti*(.80+.4*(ruido(PW,PH,46,3)-.5)*2)+.0,0,1);ti=np.clip(cv2.GaussianBlur(ti,(0,0),1.1)*1.12,0,1)[:,:,None];tin=np.array([.30,.13,.085],np.float32);p=p*(1-ti)+tin*ti*(.8+.3*fb[:,:,None])
 al=np.ones((PH,PW),np.float32);# borde izquierdo arrancado y agujeros del espiral
