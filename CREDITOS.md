@@ -26,6 +26,8 @@
 
 **La Paz en el mapa real.** Calles, rutas, ríos y vías: © colaboradores de OpenStreetMap (ODbL). Relieve: SRTM (NASA). La villa está al 66 %, Villa Antigua al 34 % y Desaguadero al 84 %. La vuelta de la villa y la del arco siguen calles, rutas y huellas que existen; el cruce por el puente de hierro sigue el terraplén viejo del ferrocarril, y no se comprobó si hoy se puede pasar en auto. En Villa Antigua son reales el callejón, la ruta 77 y la huella del río Tunuyán; el tramo que vuelve del río al pueblo y los saltos son inventados, y la capilla y la plaza se corrieron un poco para que queden sobre la pista. El Arco del Desaguadero, la capilla Nuestra Señora de la Paz con la Cruz del Yugo, la estación, el Altar de la Fe y el puente de hierro se modelaron mirando fotos (Los Andes, Amigos Viajeros, Huellas Cuyanas, Cámara de Turismo de Mendoza y Douglas Fernandes en Flickr). La cara del arco que mira a Mendoza, la parroquia San José, la plaza 9 de Julio, el Rincón Sanmartiniano, la hostería y las casas son aproximados.
 
+**Tránsito**: los autos comunes usan los mismos modelos de la lista de autos, con pintura de calle. El micro y el camión de la cosecha son propios.
+
 **Autos**: ocho están basados en modelos de otras personas, con licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Cambios: se sacó el interior y las marcas de las texturas, se suavizó la chapa, se agregaron piezas (ópticas, parrilla, cromados, llantas, guardabarros, vidrios) y se armó una versión liviana. Los originales están en `herramientas/modelos/` (el Fuego, en una versión reducida).
 
 | En el juego | Modelo original | Autor |
