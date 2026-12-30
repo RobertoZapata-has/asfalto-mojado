@@ -1,4 +1,4 @@
-# Arma mapa-real/index.html (la prueba con las calles reales, por zonas: centro, Godoy Cruz, Maipú y Luján de Cuyo) a partir del index.html del juego, sin tocarlo.
+# Arma mapa-real/index.html (la prueba con las calles reales, por zonas: centro, Godoy Cruz, Maipú, Luján de Cuyo y la alta montaña de Las Heras) a partir del index.html del juego, sin tocarlo.
 # Calles y plazas: © colaboradores de OpenStreetMap (ODbL). Altura: SRTM 30 m (plano ajustado sobre 25 puntos).
 import os,re
 D=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'
@@ -243,7 +243,7 @@ function canalMaure(caja){const[a,b,c,d]=ZR.canal,O=obra(0),h='#b3b1a8';for(cons
 // el río Mendoza: barrancas, lecho de piedra con los brazos de agua, el puente de hierro de 1898, el nuevo que le hacen al lado y los del Acceso Sur
 function rioMendoza(caja,basico,losa,arbol,libre){const[a,b]=ZR.rio,XA=-700,XB=RX.at(-1)+706,Y=-7.4,SM=RX[6],m=(a+b)/2,cr=[0,SM],zt=RZ[1]-ANCHO-1;
   losa(XA,XB,-700,a,-.12,basico(TEX.pasto,0x9a8a62),9);losa(XA,XB,b,zt+.5,-.12,basico(TEX.pasto,0x93a06a),8);
-  TEX.lecho??=(()=>{const t=lienzo(1024,1024,(c,w)=>{c.fillStyle='#857a6e';c.fillRect(0,0,w,w);for(let k=0;k<9000;k++){const x=rnd()*w,y=rnd()*w,q=rnd(),e=1.2+q**7*22,g=rnd()*3,v=.70+rnd()*.42,p=[[146,136,126],[128,122,118],[156,136,124],[112,108,106],[168,158,146]][Math.floor(rnd()*5)];for(const u of[0,x<40?w:x>w-40?-w:0])for(const s of[0,y<40?w:y>w-40?-w:0]){c.fillStyle='rgba(48,42,38,.38)';c.beginPath();c.ellipse(x+u+e*.22,y+s+e*.28,e,e*.72,g,0,7);c.fill();c.fillStyle=`rgb(${p.map(z=>Math.min(255,z*v)|0)})`;c.beginPath();c.ellipse(x+u,y+s,e,e*.72,g,0,7);c.fill()}}});t.wrapS=t.wrapT=THREE.RepeatWrapping;return t})();
+  texLecho();
   losa(XA,XB,a+9,b-9,Y,basico(TEX.lecho,0xb9b0aa),13);{const q=[];for(let k=0;k<46;k++){const x=lerp(-160,RX.at(-1)+200,rnd()),z=lerp(a+22,b-22,rnd()),l=18+rnd()*46,w=3+rnd()*7,n=12,p=t=>[x+Math.cos(t)*l*(1+.12*Math.sin(t*3+k)),Y+.03,z+Math.sin(t)*w*(1+.18*Math.cos(t*2+k))];for(let i=0;i<n;i++){const t=i/n*2*PI,u=(i+1)/n*2*PI;q.push({p:[[x,Y+.03,z],p(t),p(u),[x,Y+.03,z]],u:[.5,.5,.5+Math.cos(t)*l/18,.5+Math.sin(t)*w/18,.5+Math.cos(u)*l/18,.5+Math.sin(u)*w/18,.5,.5]})}}suelo.add(quads(q,basico(TEX.tierra,0xa39a90)))}
   // barrancas: tierra que baja en escalones irregulares
   {const L=[],p=16,on=(x,s)=>3.4*Math.sin(x*.043+s)+2.6*Math.sin(x*.117+s*2.3)+1.5*Math.sin(x*.31+s);for(const[z0,s]of[[a,1],[b,-1]])for(let x=XA;x<XB;x+=p){const F_=(u,k)=>[u,[-.12,-3.6,Y-.1][k],z0+s*[0,5.4+on(u,s)*.42,13+on(u,s+4)][k]];for(let k=0;k<2;k++)L.push({p:[F_(x,k),F_(x+p,k),F_(x+p,k+1),F_(x,k+1)],u:[x/11,k*.62,(x+p)/11,k*.62,(x+p)/11,(k+1)*.62,x/11,(k+1)*.62]})}suelo.add(quads(L,new THREE.MeshBasicMaterial({map:TEX.tierra,color:tono(0xa39a92,pista.f*.92),side:2})))}
@@ -369,7 +369,7 @@ r("uniform float real,hoja;","uniform float real,hoja;uniform vec4 pz[5];")
 r("uniforms:{real:{value:0},","uniforms:{ti:{value:new THREE.Vector4(9e5,9e5,0,0)},real:{value:0},")
 r("float man=n(w.xz*.09)*.65","if(real>.5){float pl=0.;for(int i=0;i<5;i++)pl=max(pl,step(pz[i].x,w.x)*step(w.x,pz[i].y)*step(pz[i].z,w.z)*step(w.z,pz[i].w));if(pl>.5){vec2 q=w.xz/.9,b=abs(fract(q)-.5);float le=exp(-z*.03),e=max(smoothstep(.45,.5,b.x),smoothstep(.45,.5,b.y))*le;c=mix(mix(vec3(.118,.082,.057),vec3(.165,.124,.087),mix(.5,h(floor(q)),le)),vec3(.07,.055,.045),e)*(.8+.35*n(w.xz*.3));pin=0.;}}\n float man=n(w.xz*.09)*.65")
 r("matCalle.uniforms.real.value=pista.real?pista.real.id:0;","matCalle.uniforms.real.value=pista.real?pista.real.id:0;matCalle.uniforms.ti.value.set(...(ZR.tierra||[1e6,1e6,0]),0);cielo.material.uniforms.ce.value=pista.real&&ZR.id===4?1.12:.95;matCalle.uniforms.pz.value.forEach((v,i)=>{const p=PLAZAS[i];p?v.set(RX[p[0]]+12,RX[p[1]]-12,RZ[p[2]]+12,RZ[p[3]]-12):v.set(9e5,9e5,9e5,9e5)});")
-r("iglesia:{w:28,d:34,h(O){modelo(O,'e_iglesia',undefined,0,0,0,1)}}};",open(D+'herramientas/godoy.js').read().rstrip()[:-2]+',\n'+open(D+'herramientas/maipu.js').read().rstrip()[:-2]+',\n'+open(D+'herramientas/lujan.js').read())
+r("iglesia:{w:28,d:34,h(O){modelo(O,'e_iglesia',undefined,0,0,0,1)}}};",open(D+'herramientas/godoy.js').read().rstrip()[:-2]+',\n'+open(D+'herramientas/maipu.js').read().rstrip()[:-2]+',\n'+open(D+'herramientas/lujan.js').read().rstrip()[:-2]+',\n'+open(D+'herramientas/lasheras.js').read())
 r('az:uClima.az,...SOL},\n vertexShader:\'varying vec3 p;','az:uClima.az,ce:{value:.95},...SOL},\n vertexShader:\'varying vec3 p;')
 r('uniform vec2 sF;uniform float az;uniform sampler2D m;','uniform vec2 sF;uniform float az,ce;uniform sampler2D m;')
 r('e=asin(y)/.95','e=asin(y)/ce')
@@ -414,5 +414,36 @@ r('data-a="pistas" aria-label="Volver"','data-a="menu" aria-label="Volver"')
 r("await aplicarCalidad();aMenu();","hayAutos=true;E.modo=pista.zona?'fuga':'circuito';ponerPista(pistaId,momento,0,'seco');await aplicarCalidad();aMenu();")
 r("const q=LUG[0],mod=i=>","const q=pistaId==='plazas'||pistaId==='gcgrande'||pistaId==='gcplaza'||pistaId==='maivinas'||pistaId==='lujpuentes'||pistaId==='lujparque'?null:LUG[0],mod=i=>")
 r("window.__juego={","window.__juego={get TAX(){return TAX},calleDe,enReal,hayTramo,get ZR(){return ZR},get RX(){return RX},get RZ(){return RZ},get PLAZAS(){return PLAZAS},aMenu,")
+# ── Las Heras: la alta montaña de verdad (relieve real, sin cuadrícula) ──
+LECHO="TEX.lecho??=(()=>{const t=lienzo(1024,1024,(c,w)=>{c.fillStyle='#857a6e';c.fillRect(0,0,w,w);for(let k=0;k<9000;k++){const x=rnd()*w,y=rnd()*w,q=rnd(),e=1.2+q**7*22,g=rnd()*3,v=.70+rnd()*.42,p=[[146,136,126],[128,122,118],[156,136,124],[112,108,106],[168,158,146]][Math.floor(rnd()*5)];for(const u of[0,x<40?w:x>w-40?-w:0])for(const s of[0,y<40?w:y>w-40?-w:0]){c.fillStyle='rgba(48,42,38,.38)';c.beginPath();c.ellipse(x+u+e*.22,y+s+e*.28,e,e*.72,g,0,7);c.fill();c.fillStyle=`rgb(${p.map(z=>Math.min(255,z*v)|0)})`;c.beginPath();c.ellipse(x+u,y+s,e,e*.72,g,0,7);c.fill()}}});t.wrapS=t.wrapT=THREE.RepeatWrapping;return t})()"
+r("let entorno=null,fzAmb=1,climaA=null;function armarPista(","const texLecho=()=>"+LECHO+";\n"+open(D+'herramientas/sierra.js').read()+"\nlet entorno=null,fzAmb=1,climaA=null;function armarPista(")
+r("usarZona(ZONAS.centro);\n","""usarZona(ZONAS.centro);
+ZONAS.lasheras={id:5,n:'Las Heras',sierra:1,vueltas:['lhruta','lhhorcones','lhtunel','lhpaseo'],ini:[0,0,0],km:[0,0]};
+let ANDES=null,SI=null;{const g={...PISTAS.cornisa,seca:1,pie:'tierra',arbol:'coiron',clima:'seco',mojado:.15,dens:.0013,suelo:0x8d8072,muro:0xa39c92,farol:[9e9,0,0,0],tinte:null,vueltas:1,p:[[0,0],[60,0],[60,60],[0,60]]};
+  PISTAS.lhruta={...g,sierra:'ruta',n:'La ruta 7',d:'De Puente del Inca a la laguna del Aconcagua y a Las Cuevas, y vuelta por las vías del Trasandino.'};
+  PISTAS.lhtunel={...g,sierra:'cristo',n:'El túnel y el Cristo',d:'Cruza a Chile por el túnel, sube al Cristo Redentor y baja por los caracoles.'};
+  PISTAS.lhhorcones={...g,sierra:'horcones',n:'La laguna del Aconcagua',d:'De Puente del Inca a la Laguna de Horcones, con el Aconcagua de frente.'};
+  PISTAS.lhpaseo={...PISTAS.lhruta,solo:1,n:'Paseo por la ruta',d:'La ruta 7 tranquilo, sin rivales.'}}
+""")
+r("LEER_('mapa-real/plazas.bin?v=3','p_jinete')]));","LEER_('mapa-real/plazas.bin?v=3','p_jinete')]));\nANDES=leerAndes(await traerBin('mapa-real/andes.bin?v=4','ruta'));for(const k of ZONAS.lasheras.vueltas)PISTAS[k].p=ANDES[PISTAS[k].sierra].p;")
+r("if(pista.real)relF=enReal;hs=P.map(q=>relF(q.x,q.z));","if(pista.real)relF=enReal;SI=pista.sierra?ANDES[pista.sierra]:null;if(SI)relF=alturaS;hs=SI?P.map((_,i)=>hzS(i/N)):P.map(q=>relF(q.x,q.z));")
+r("function yDe(x,z,sinSalto){if(pista.real)return enReal(x,z);","function yDe(x,z,sinSalto){if(pista.real)return enReal(x,z);if(SI)return yDeS(x,z);")
+r("LX=RX;LZ=RZ}semilla=7;","LX=RX;LZ=RZ}else if(pista.sierra)ZR=ZONAS.lasheras;cielo.renderOrder=0;semilla=7;")
+r("an=q.tipo==='cornisa'||q.agua?9:28;","an=q.sierra?7:q.tipo==='cornisa'||q.agua?9:28;")
+r("suelo.add(new THREE.Mesh(cinta(-ANCHO,0,ANCHO,0,16),matCalle));","if(q.sierra)calleS();else suelo.add(new THREE.Mesh(cinta(-ANCHO,0,ANCHO,0,16),matCalle));")
+r("if(q.tipo==='cornisa')cornisa();","if(q.sierra)sierra();else if(q.tipo==='cornisa')cornisa();")
+r("const M=E.M={...MODOS[m]};","const M=E.M={...MODOS[m]};if(pista.solo){M.riv=0;M.solo=1;M.poli=0}if(pista.sierra)M.poli=0;")
+r("function calleDe(x,z,h){","function calleDe(x,z,h){if(SI)return nomS();if(!pista.real)return'';")
+r("""${z.n}</button>`).join('');const e=Math.min(""","""${z.n}</button>`).join('');if(ZR.sierra){mapaS();verHora();return}const e=Math.min(""")
+r("pistaId==='lujparque'?null","pistaId==='lujparque'||SI?null")
+r(":[mues(fin,[0,1.5,2.7,3.6])];",":SI?[mues(tomaS(),[0,1.6,2.9,3.6]),mues(fin,[0,1.3,2.3,3.2])]:[mues(fin,[0,1.5,2.7,3.6])];")
+r("let m=1e12,b=0;const x=x0+i*10+5,z=z0+j*10+5;for(let k=0;k<N;k+=3)","let m=1e12,b=0;const x=x0+i*10+5,z=z0+j*10+5;if(SI&&!SI.tunel&&distG(SI.cerca,x,z)>70)continue;for(let k=0;k<N;k+=3)")
+r("for(let f=0;f<nf;f++){const g=cinta(","if(q.sierra)trozos(0,N,(a,b)=>suelo.add(new THREE.Mesh(cinta(l*ANCHO,.02,l*(ANCHO+an),.02,6,a,b),mAndes)));else for(let f=0;f<nf;f++){const g=cinta(")
+# en la montaña, guardarraíl de chapa en vez de muro
+r("for(const[a,b]of tramos(l*(ANCHO+.05),ANAT+.5))mundo.add(","if(q.sierra)barandaS(l);else for(const[a,b]of tramos(l*(ANCHO+.05),ANAT+.5))mundo.add(")
+# el espejo no tapa el Aconcagua mientras se sube por el parque
+r("e.classList.toggle('la',c.length>22)}","e.classList.toggle('la',c.length>22);const v=/^(Parque|Laguna)/.test(c);if($('retro').hidden!==v){$('retro').hidden=v;retR=null}}")
+r("#osm{color:","#retro[hidden]{display:none}#osm{color:")
+r("window.__juego={","window.__juego={yDe,pisoDe,mundo,suelo,get hs(){return hs},get SI(){return SI},alturaS,distG,enTunel,get tunel(){return tunel},")
 s=s.replace("&&enPan==='menu'&&++quieta%40)return;",")") if 0 else s.replace("E.estado==='menu'&&enPan==='menu'&&++quieta%40","false")
 open(D+'mapa-real/index.html','w').write(s);print(len(s))
