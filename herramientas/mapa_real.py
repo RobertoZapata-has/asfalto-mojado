@@ -448,7 +448,7 @@ let ANDES=null,SI=null;{const g={...PISTAS.cornisa,seca:1,pie:'tierra',arbol:'co
   PISTAS.popueblo={...h,sierra:'pueblo',vueltas:2,n:'La villa y la ruta 7',d:'El Gran Hotel, el perilago y la ruta 7 con el Cordón del Plata de frente.'};
   PISTAS.popaseo={...PISTAS.podique,solo:1,n:'Paseo por el dique',d:'La vuelta entera al dique, tranquilo y sin rivales.'};
   const u={...h,zr:'uco'};PISTAS.ucmanzano={...u,sierra:'ucmanz',verde:1.2,arbol:'jarillas',n:'La subida al Manzano',d:'La ruta 94 hasta el Cristo de la esquina, el Retorno a la Patria y la vuelta por la 89.'};
-  PISTAS.uctupungato={...u,sierra:'uctup',verde:1.7,mata:.35,arbol:'jarillas',n:'Camino al volcán',d:'La ruta 89, El Peral y las huellas de tierra entre viñas, con el Tupungato al fondo.'};
+  PISTAS.uctupungato={...u,sierra:'uctup',saltos:6,patonas:1,verde:1.7,mata:.35,arbol:'jarillas',n:'Camino al volcán',d:'La ruta 89, El Peral y las huellas de tierra entre viñas, con saltos, ruedas patonas y el Tupungato al fondo.'};
   PISTAS.uclaguna={...u,sierra:'uclag',vega:1,verde:.10,mata:.8,arbol:'coiron',dens:.0006,suelo:0x8d8072,n:'Laguna del Diamante',d:'La vuelta a la laguna por ripio, a 3.300 metros, con el volcán Maipo en el agua.'};
   PISTAS.ucpaseo={...PISTAS.uclaguna,solo:1,n:'Paseo por la laguna',d:'La vuelta a la laguna, tranquilo y sin rivales.'}}
 """)
@@ -472,6 +472,14 @@ r("for(const[a,b]of tramos(l*(ANCHO+.05),ANAT+.5))mundo.add(","if(q.sierra)baran
 # el espejo no tapa el Aconcagua mientras se sube por el parque
 r("e.classList.toggle('la',c.length>22)}","e.classList.toggle('la',c.length>22);const v=/^(Parque|Laguna)/.test(c);if($('retro').hidden!==v){$('retro').hidden=v;retR=null}}")
 r("#osm{color:","#retro[hidden]{display:none}#osm{color:")
+# saltos y ruedas patonas en una vuelta de montaña (pista.saltos, pista.patonas)
+r("if(enArena()&&!pista.zona){const cand=[];","const SS=SI&&pista.saltos,AL=SS?1.6:ALTO,TI=SS?ripioS():null;if(SS||enArena()&&!pista.zona){const cand=[];")
+r("if(s<130||s>L-150||ATS","if(s<130||s>L-150||TI&&!TI.some(([a,b])=>i>a+22&&i<b-34)||ATS")
+r("SAL.length<5&&SAL.every(j=>Math.min(Math.abs(i-j),N-Math.abs(i-j))*ds>L/8)","SAL.length<(SS||5)&&SAL.every(j=>Math.min(Math.abs(i-j),N-Math.abs(i-j))*ds>(SS?210:L/8))")
+r("hj[(i-10+k+N)%N]=ALTO*Math.pow(k/10,1.5);hj[(i+1)%N]=ALTO*.62;hj[(i+2)%N]=ALTO*.24","hj[(i-10+k+N)%N]=AL*Math.pow(k/10,1.5);hj[(i+1)%N]=AL*.62;hj[(i+2)%N]=AL*.24")
+r("if(SI)return yDeS(x,z);","if(SI)return yDeS(x,z,sinSalto);")
+r("ar=enArena()&&!(a.mio&&E.tun)","ar=(enArena()||!!pista.patonas)&&!(a.mio&&E.tun)")
+r("if(x&&enArena())calzar(yo)","if(x&&(enArena()||pista.patonas))calzar(yo)")
 r("window.__juego={","window.__juego={yDe,get REJAS(){return REJAS},pisoDe,mundo,suelo,get hs(){return hs},get SI(){return SI},alturaS,distG,enTunel,get tunel(){return tunel},")
 s=s.replace("&&enPan==='menu'&&++quieta%40)return;",")") if 0 else s.replace("E.estado==='menu'&&enPan==='menu'&&++quieta%40","false")
 open(D+'mapa-real/index.html','w').write(s);print(len(s))
