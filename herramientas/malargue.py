@@ -72,7 +72,7 @@ for n,(dato,g,E,VE,gr,bl,rn,tel) in CFG.items():
     G_,h,dd=grilla(8,130);G_['h']=mete(np.round((h-base)*20).clip(-32000,32000).astype('<i2'));G_['d']=mete(np.minimum(dd,255).astype('u1'));e['cerca']=G_;hc=h
     G_,h,dd=grilla(26,1300);G_['h']=mete(np.round((h-base)*20).clip(-32000,32000).astype('<i2'));e['lejos']=G_;hl=h
     e['ce']=[float(c) for c in ce];e['leja']=tel;e['rip']=[[0,1]] if g=='pay' else [];e['lug']={k[4:]:[round(float(v),1) for v in D[k]*E-ce] for k in D.files if k.startswith(g+'_')}
-    if g=='pin':e['rip']=[]
+    if g=='pin':e['rip']=[[0,1]] # el camino a los Castillos es todo de tierra clara
     if PZ:e['pozos']=[[round(float(c[0]-ce[0]),1),round(float(y0+.6-pr*.90-base),2),round(float(c[1]-ce[1]),1),R*.70] for (c,R,pr),y0 in zip(PZ,yp)]
     if rio is not None:e['rio']=[[round(float(a),1),round(float(b),1),0] for a,b in rio-ce]
     if ips:e['ptes']=[sorted([round((i-12)/M,5),round((i+12)/M,5)]) for i in ips]

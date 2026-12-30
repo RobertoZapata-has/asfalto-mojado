@@ -1,5 +1,5 @@
 # Junín y Rivadavia reales para mapa-real: arma mapa-real/juninriv.bin (mismo formato que andes.bin).
-# Junín y el Molino Orfila (escala .40), la ciudad de Rivadavia (.68) y El Carrizal con los pozos (.48).
+# Junín y el Molino Orfila (escala .40), la ciudad de Rivadavia (.68) y El Carrizal por la ruta 61, el murallón y los pozos (.40).
 # Relieve: teselas "terrarium" zoom 12 (SRTM). Trazados y embalse: OpenStreetMap.
 #   python3 herramientas/juninriv.py herramientas/datos_juninriv.npz
 import sys,json,numpy as np
@@ -15,7 +15,7 @@ out={};pay=b''
 def mete(a):
     global pay;o=len(pay);b=a.tobytes();b+=b'\0'*(-len(b)%4);pay+=b;return o
 #        dato, región, escala, exageración, pendiente, blanda la banquina hasta, río, telón
-CFG={'jujun':('junin','jun',.40,1.0,.04,26,0,'nada'),'juriv':('rivadavia','riv',.68,1.0,.04,26,0,'nada'),'jucarr':('carrizal','car',.48,1.5,.10,30,0,'nada')}
+CFG={'jujun':('junin','jun',.40,1.0,.04,26,0,'nada'),'juriv':('rivadavia','riv',.68,1.0,.04,26,0,'nada'),'jucarr':('carrizal','car',.40,1.5,.10,30,'rio_tun','nada')}
 for n,(dato,g,E,VE,gr,bl,rn,tel) in CFG.items():
     la0,lo0=REG[g];KX=111320*cos(radians(la0));H=nd.gaussian_filter(D['rel'].astype(float),1.0 if g=='car' else 5);EV=E*VE;px=lambda k:D[k]
     def alt(X):la=la0+X[:,1]/E/KZ;lo=lo0-X[:,0]/E/KX;return nd.map_coordinates(H,[((1-np.arcsinh(np.tan(np.radians(la)))/pi)/2*4096-ty)*256-.5,((lo+180)/360*4096-tx)*256-.5],order=1,mode='nearest')*EV
@@ -50,7 +50,7 @@ for n,(dato,g,E,VE,gr,bl,rn,tel) in CFG.items():
         A0,B0=lp[(a_-1)%len(lp)],lp[(b_+1)%len(lp)];t0,t1=np.arctan2(*(A0-cv)[::-1]),np.arctan2(*(B0-cv)[::-1]);LG0=Path(lp);arcs=[]
         for sg in(1,-1):dt=(sg*(t1-t0))%(2*pi);T_=t0+sg*np.linspace(0,dt,26);arcs.append((LG0.contains_points(cv+np.c_[np.cos(T_),np.sin(T_)]*RV*.8).mean(),cv+np.c_[np.cos(T_),np.sin(T_)]*RV))
         arc=max(arcs,key=lambda e:e[0])[1];quedan=[k for k in range(len(lp)) if not((k-a_)%len(lp)<=(b_-a_)%len(lp)) ];ini=(b_+1)%len(lp);orden=[(ini+k)%len(lp) for k in range(len(quedan))];lp=np.vstack([arc,lp[orden]]);cen=arc.mean(0)-cv
-        LG=Path(lp);LT=cKDTree(tramo(np.vstack([lp,lp[:1]]),3));dl=LT.query(P)[0];y=np.where(dl<110,np.maximum(y,nv+2.6),y)
+        LG=Path(lp);LT=cKDTree(tramo(np.vstack([lp,lp[:1]]),3));dl=LT.query(P)[0];y=np.where(dl<110,np.maximum(y,nv+2.6),y);i0,i1=[int(TP.query(D[k]*E)[1]) for k in('car_ini','car_mirador')];assert i0<60 or i0>M-60;cr=s3((i1+30-ix)/60)+s3((ix-(M-60))/50);y=y+(nv+4.6-y)*np.clip(cr,0,1)
     y=suavePend(y,gr);y=nd.gaussian_filter1d(y,3,mode='wrap');T=TP;ce=np.round((P.min(0)+P.max(0))/2);BED=None
     PZ=[]
     yp=[float(y[TP.query(c)[1]]) for c,_,_ in PZ]
@@ -88,7 +88,7 @@ for n,(dato,g,E,VE,gr,bl,rn,tel) in CFG.items():
     if (y.max()-base)*50>32700:print('  ojo: la ruta sube más de 654 m',y.max()-base)
     G_,h,dd=grilla(8,130);G_['h']=mete(np.round((h-base)*20).clip(-32000,32000).astype('<i2'));G_['d']=mete(np.minimum(dd,255).astype('u1'));e['cerca']=G_;hc=h
     G_,h,dd=grilla(26,1300);G_['h']=mete(np.round((h-base)*20).clip(-32000,32000).astype('<i2'));e['lejos']=G_;hl=h
-    e['ce']=[float(c) for c in ce];e['leja']=tel;e['rip']=[[0,1]] if g=='car' else [];e['lug']={k[4:]:[round(float(v),1) for v in D[k]*E-ce] for k in D.files if k.startswith(g+'_')}
+    e['ce']=[float(c) for c in ce];e['leja']=tel;e['rip']=[[round(int(TP.query(D[k]*E)[1])/M,4) for k in('car_tierra','car_asfalto')]] if g=='car' else [];e['lug']={k[4:]:[round(float(v),1) for v in D[k]*E-ce] for k in D.files if k.startswith(g+'_')}
     if LG is not None:e['dique']=dict(y=round(float(nv-base),2),p=[[round(float(v),1) for v in q] for q in tramo(np.vstack([lp,lp[:1]]),9)[:-1]-ce]);e['verte']=[round(float(v),2) for v in (*(cv-ce),RV,np.arctan2(cen[0],cen[1]))]
     if PZ:e['pozos']=[[round(float(c[0]-ce[0]),1),round(float(y0+.6-pr*.90-base),2),round(float(c[1]-ce[1]),1),R*.70] for (c,R,pr),y0 in zip(PZ,yp)]
     if rio is not None:e['rio']=[[round(float(a),1),round(float(b),1),0] for a,b in rio-ce]
