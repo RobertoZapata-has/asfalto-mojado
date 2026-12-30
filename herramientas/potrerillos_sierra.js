@@ -5,7 +5,7 @@ function aguasZ(O,x,y,z0,z1,w,h,T,P,v){for(const[z,s]of[[z0,-1],[z1,1]])O.cara([
 const enPte=i=>{if(!SI.ptes&&!SI.muro)return 0;const f=reves?1-i/N:i/N;return[...(SI.ptes||[]),...(SI.muro?[SI.muro]:[])].some(([a,b])=>f>a&&f<b)};
 const iDe=f=>Math.round((reves?1-f:f)*N);
 // la banquina: en el puente no va
-function bordeS(l,an){const g=(a,b)=>trozos(a,b,(i,j)=>suelo.add(new THREE.Mesh(cinta(l*ANCHO,.02,l*(ANCHO+an),.02,6,i,j),mAndes)));let x=0;for(const[a,b]of[...(SI.ptes||[]),SI.muro,SI.tunel&&[SI.tunel[0]+2/N,SI.tunel[1]-2/N]].filter(Boolean).map(q=>q.map(iDe).sort((x,y)=>x-y)).sort((p,q)=>p[0]-q[0])){g(x,a);x=b}g(x,N)}
+function bordeS(l,an){const g=(a,b)=>trozos(a,b,(i,j)=>{const o=cinta(l*ANCHO,.02,l*(ANCHO+an),.02,6,i,j);if(pista.cerco)o.setAttribute('ri',new THREE.BufferAttribute(new Float32Array(o.attributes.position.count).fill(99),1));suelo.add(new THREE.Mesh(o,mAndes))});let x=0;for(const[a,b]of[...(SI.ptes||[]),SI.muro,SI.tunel&&[SI.tunel[0]+2/N,SI.tunel[1]-2/N]].filter(Boolean).map(q=>q.map(iDe).sort((x,y)=>x-y)).sort((p,q)=>p[0]-q[0])){g(x,a);x=b}g(x,N)}
 const enLago=(x,z)=>{const p=SI.dique.p;let d=false;for(let i=0,j=p.length-1;i<p.length;j=i++)if((p[i][1]>z)!==(p[j][1]>z)&&x<(p[j][0]-p[i][0])*(z-p[i][1])/(p[j][1]-p[i][1])+p[i][0])d=!d;return d};
 // el embalse: un plano al nivel real, la orilla la dibuja el relieve
 function diqueS(){const D=SI.dique,sh=new THREE.Shape(D.p.map(([x,z])=>new THREE.Vector2(x,z))),s=new THREE.ShapeGeometry(sh),a=s.attributes.position,p=new Float32Array(a.count*3);for(let i=0;i<a.count;i++){p[i*3]=a.getX(i);p[i*3+1]=D.y;p[i*3+2]=a.getY(i)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setIndex(s.index);
