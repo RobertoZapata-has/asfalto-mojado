@@ -82,12 +82,12 @@ for n,(E,g,mar,ml,cl,ini) in CFG.items():
         # de ripio: toda la costa norte, del puente al paredón
         a=np.linalg.norm(P-cI*E,axis=1).argmin();e['rip']=[[(int(a)+30)/M,(ip-12)/M]]
     if n=='rulos':e['tunel']=[tn[0]/M,tn[1]/M];a=int(np.linalg.norm(P-cI*E,axis=1).argmin());e['rip']=[[(a+30)/M,(ip-14)/M]]
-    if rio is not None:e['rio']=[[round(float(a),1),round(float(b),1),0] for a,b in rio-ce];e['ptes']=[round((ip-13)/M,5),round((ip+13)/M,5)]
+    if rio is not None:e['rio']=[[round(float(a),1),round(float(b),1),0] for a,b in rio-ce];e['ptes']=[[round((ip-13)/M,5),round((ip+13)/M,5)]]
     if n!='pueblo':e['presa']=[[round(float(v),1) for v in cI*E-ce],[round(float(v),1) for v in cD*E-ce],round(CORO*E-base,2)]
-    e['lug']={k:[round(float(v),1) for v in q*E-ce] for k,q in LUG.items()}
+    e['leja']='plata';e['lug']={k:[round(float(v),1) for v in q*E-ce] for k,q in LUG.items()}
     out[n]=e;print(n,'largo',M*2,'desnivel',round(float(np.ptp(y))),'pend',round(float(np.abs(np.diff(y)).max()/2),3),'cerca',e['cerca']['nx'],e['cerca']['nz'],'altura',round(float(hc.min()-base)),round(float(hc.max()-base)),'lago',round(nv-base,1),'ripio',e['rip'],'tunel',e.get('tunel'),'pte',e.get('ptes'))
 q=PL[:,:236:2][::2];nn=1024
 def geo(r,c):lo=((c+.5)/256+314)/nn*360-180;la=degrees(atan(sinh(pi*(1-2*((r+.5)/256+611)/nn))));return met(la,lo)
-a,b=geo(0,0),geo(2,2);out['plata']=dict(o=mete(np.round(q).astype('<i2')),nf=q.shape[0],nc=q.shape[1],x0=float(a[0]),z0=float(a[1]),dx=float(b[0]-a[0]),dz=float(b[1]-a[1]));print('plata',q.shape,q.max())
-j=json.dumps(out,separators=(',',':')).encode();j+=b' '*(-len(j)%4)
+a,b=geo(0,0),geo(2,2);out['plata']=dict(o=mete(np.round(q).astype('<i2')),nf=q.shape[0],nc=q.shape[1],x0=float(a[0]),z0=float(a[1]),dx=float(b[0]-a[0]),dz=float(b[1]-a[1]),b=1300);print('plata',q.shape,q.max())
+j=json.dumps(out,separators=(',',':'),default=float).encode();j+=b' '*(-len(j)%4)
 open(sys.path[0]+'/../mapa-real/potrerillos.bin','wb').write(len(j).to_bytes(4,'little')+j+pay);print('KB',len(j)//1024,len(pay)//1024)
