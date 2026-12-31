@@ -93,3 +93,7 @@ Límites departamentales: [mgaitan/departamentos_argentina](https://github.com/m
 ## Mapa real
 
 Las calles y rutas reales están dentro de `index.html`: `ZONAS` (ciudades con cuadrícula), las `PISTAS` con `real` o `sierra`, y el relieve en `mapa-real/*.bin`. Los retos que dan bolsa (`TERR`) se corren ahí; los duelos con los jefes, en las pistas originales. `mapa-real/index.html` solo lleva al juego.
+
+## Modo libre de la historia
+
+Cada departamento arranca manejando. `HUB` dice en qué pista: calles libres donde hay ciudad (`zona:'real'`) y, donde no, una ruta que se recorre para los dos lados. `puntosHub` reparte los cuatro retos, el taller y el jefe; `guiar` calcula el camino, `abrirPlano` es el mapa grande y `abrirParada` el cartel de cada punto.
