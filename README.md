@@ -89,3 +89,7 @@ Límites departamentales: [mgaitan/departamentos_argentina](https://github.com/m
 - El Zaino no aparece en el garaje hasta el galpón, y el duelo de La Paz se corre solo con él (`soloZaino`).
 - Pista `potrerillos`: la costa sale del contorno real del embalse (OpenStreetMap), achicado; `adentro` deja el agua del lado de adentro y `presa()` arma la presa. La costa norte en la realidad no tiene ruta.
 - Cinemáticas que faltan: `sombra` y `galpon`. Mientras no esté `galpon`, se usa `premio`.
+
+## Mapa real
+
+Las calles y rutas reales están dentro de `index.html`: `ZONAS` (ciudades con cuadrícula), las `PISTAS` con `real` o `sierra`, y el relieve en `mapa-real/*.bin`. Los retos que dan bolsa (`TERR`) se corren ahí; los duelos con los jefes, en las pistas originales. `mapa-real/index.html` solo lleva al juego.
