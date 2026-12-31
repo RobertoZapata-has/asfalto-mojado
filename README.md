@@ -22,7 +22,7 @@ El auto acelera solo.
 - `sw.js` y `manifest.webmanifest`: permiten instalarlo y jugar sin conexión. Al publicar cambios, subí el número de `V` en `sw.js`.
 - `vendor/`: [three.js](https://threejs.org) 0.170.0, licencia MIT.
 - `tex/`: imágenes. Vidrieras, neones, publicidades, fachada y cordillera hechas con Gemini; asfalto, vereda y ladrillo de [ambientCG](https://ambientcg.com) (Road007, Concrete047A, Concrete049, Bricks105), licencia CC0.
-- `son/`: música y efectos originales, sintetizados para el juego. Los tres temas y `efectos.mp3` se cargan al empezar a jugar.
+- `son/`: música y efectos originales, sintetizados para el juego. `t1` a `t7` son los temas de carrera, uno por paisaje (ver `PAISAJE` en `index.html`); en memoria queda solo el que suena.
 
 ## Autos y pistas
 

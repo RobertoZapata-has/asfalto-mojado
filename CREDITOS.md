@@ -44,3 +44,7 @@
 Los demás autos son diseños propios. Es un juego de fans, sin fines comerciales y sin relación con las marcas.
 
 **Motores**: el del Torino sale de dos grabaciones de karlosdearma en Pixabay («Motor Torino IKA Renault andando» y «Motor Renault Torino puesta en marcha y regulando»), con licencia de contenido de Pixabay. Los otros catorce motores se calculan con `herramientas/motores.py` según los cilindros, la cilindrada y el escape de cada auto.
+
+**Música**: `son/t1.mp3` a `son/t7.mp3` se generaron con Stable Audio (plan gratis, cuenta de Roberto) y se recortaron para que repitan sin corte. Antes de vender el juego, confirmar los términos del plan. El tema del menú es de Suno, solo para uso personal.
+
+**Videos y retratos**: generados con Gemini.
